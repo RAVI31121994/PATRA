@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PATRA (Pending Action Tracking &amp; Reminder Application)</title>
+<meta name="claude:search" content="PATRA, a personal register of time-bound office letters kept only on the user's own computer or phone, on a light cream page. Add a letter from a PDF or pasted text, let the app spot dates such as 'within 7 days', track daily status and interim replies, send all of today's reminders in one message, see pending letters by section in a pie chart, and sync between computer and mobile with a sync file. Also called a dak tracker, letter follow-up register or deadline diary.">
+<meta name="theme-color" content="#2f3fb0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ea,#1c1813);--card:light-dark(#f3ecdc,#262019);--line:light-dark(#e4d9c2,#3a3127);--ink:light-dark(#2a241c,#f1e9da);--mute:light-dark(#6b6153,#b3a893);--acc:light-dark(#2f3fb0,#9aa5ff);--accink:light-dark(#fff,#1c1813);--red:light-dark(#b3261e,#ff8a7a);--amb:light-dark(#8a5a00,#f2b54a);--ok:light-dark(#2e7d32,#7fd18b);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);--sx:light-dark(#9a9184,#7d7466)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.note{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:light-dark(#f3e7cc,#262019);border-bottom:3px solid var(--acc);padding:calc(14px + env(safe-area-inset-top)) 0 12px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:30px;letter-spacing:.06em}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px;line-height:1.3}
+#conn{font-size:12px;color:var(--mute);text-align:end}
+#instBtn{background:var(--acc);color:var(--accink);border:0;border-radius:8px;padding:8px 12px;min-height:40px;font-weight:600;font-size:14px}
+</style>
+<header><div class="wrap"><div><h1>PATRA</h1><p>(Pending Action Tracking &amp; Reminder Application)<br>O/o the PAG (A&amp;E), Odisha</p></div><div><button id="instBtn" type="button" hidden>Install</button><div id="conn">Opening…</div></div></div></header>
+
+<style>
+.view{padding:16px 0 24px}
+.vh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.vh h2{font-size:27px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.stat{background:var(--card);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:600 30px/1.1 Spectral,serif}
+.stat span{font-size:13px;color:var(--mute);line-height:1.2;display:block}
+.stat.red b{color:var(--red)}.stat.amb b{color:var(--amb)}
+.warnbar{background:var(--red);color:var(--bg);padding:10px 14px;border-radius:10px;margin-top:12px;font-size:14px}
+.okbar{background:light-dark(#dcefd9,#1f3320);border-left:4px solid var(--ok);padding:10px 14px;border-radius:10px;margin:0 0 12px;font-size:14px}
+.btn{background:var(--acc);color:var(--accink);border:0;border-radius:10px;padding:12px 18px;min-height:48px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.wa{background:#1f8f4e;color:#fff}
+.btn.warn{background:var(--red);color:var(--bg)}
+.btn:disabled{opacity:.5}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.sub{background:var(--card);border-radius:12px;padding:12px;margin:12px 0}
+.sub:empty{display:none}
+.f{display:grid;gap:12px;margin-top:12px}
+.f label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.f input,.f select,.f textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:44px}
+.f textarea{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+</style>
+<main class="wrap">
+<div id="warn" class="warnbar" hidden></div>
+
+<style>
+.today{background:light-dark(#fbe7b8,#3a2c12);border-left:5px solid var(--amb);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.today>b{display:block;font:600 21px/1.2 Spectral,serif}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin:10px 0}
+.seg button{flex:1;border:0;background:none;border-radius:8px;min-height:40px;font-weight:600;color:var(--mute);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.done{background:var(--bg);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.grp h3{font-size:21px;margin:18px 0 8px;display:flex;gap:8px;align-items:baseline}
+.grp h3 small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.item{display:block;width:100%;text-align:start;background:var(--card);border:0;border-left:4px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 8px}
+.item.over{border-left-color:var(--red)}.item.today2{border-left-color:var(--amb)}
+.item .t{font-weight:600;line-height:1.35}
+.item .m{font-size:13px;color:var(--mute);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.item .st{font-size:13px;margin-top:6px}
+.item .st.old{color:var(--amb)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
+.tag.rem{background:var(--amb);color:var(--bg)}
+.tag.ok{background:var(--ok);color:var(--bg)}
+.code{font:600 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--acc)}
+.empty{color:var(--mute);padding:20px 0}
+</style>
+<section id="v-today" class="view">
+<div class="vh"><h2>Today</h2><span class="note" id="todayDate"></span></div>
+<div id="shareNote"></div>
+<div class="stats">
+<div class="stat red"><b id="sOver">–</b><span>Overdue</span></div>
+<div class="stat amb"><b id="sToday">–</b><span>Due today</span></div>
+<div class="stat"><b id="sWeek">–</b><span>Next 7 days</span></div>
+<div class="stat"><b id="sRem">–</b><span>Reminders due</span></div>
+</div>
+<div id="todayBox"></div>
+<div id="todayList"><p class="empty">Opening…</p></div>
+</section>
+
+<style>
+.search{flex:1 1 200px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:44px}
+.flt{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px;font-size:16px;color:var(--acc);font-weight:600}
+.prev{display:grid;gap:8px;margin-top:10px}
+.prev label{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:10px;padding:10px;font-size:14px;font-weight:400}
+.prev input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none}
+</style>
+<section id="v-all" class="view" hidden>
+<div class="vh"><h2>Letters</h2><select id="secView" class="flt" aria-label="Section"><option value="all">All sections</option></select></div>
+<div class="bar"><input id="q" class="search" type="search" placeholder="Search subject, code, letter no." aria-label="Search"></div>
+<div class="seg" role="group" aria-label="Pending or closed"><button type="button" data-st="pending" aria-pressed="true">Pending</button><button type="button" data-st="closed" aria-pressed="false">Closed</button></div>
+<div class="bar"><button class="btn ghost" id="purgeBtn" type="button">Final delete (past due / closed)</button></div>
+<div id="pasteBox" class="sub"></div>
+<div id="purgeBox" class="sub"></div>
+<div id="allList"></div>
+</section>
+
+<style>
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pick label,.pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:16px 8px;min-height:84px;font-weight:600;text-align:center;cursor:pointer}
+.pick small{font-weight:400;color:var(--mute);font-size:12px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.found{display:grid;gap:8px;margin-top:12px}
+.hit{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px}
+.hit q{color:var(--mute);font-style:normal}
+.hit .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hit button{border:1px solid var(--acc);background:none;color:var(--acc);border-radius:8px;min-height:40px;padding:4px 10px;font-size:14px;font-weight:600}
+.hit.likely{outline:2px solid var(--amb)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;flex-direction:row;align-items:center;gap:6px;background:var(--card);padding:8px 12px;border-radius:99px;min-height:44px;font-weight:400}
+.chips input{width:auto;min-height:0}
+details.more{background:var(--card);border-radius:12px;padding:4px 12px}
+details.more>summary{padding:10px 0;font-weight:600;cursor:pointer;min-height:44px}
+details.more .f{margin:0 0 12px}
+details{font-size:14px}
+details pre{white-space:pre-wrap;font:13px/1.5 Inter,sans-serif;background:var(--card);padding:10px;border-radius:8px;max-height:320px;overflow:auto}
+#scanMsg,#saveMsg{font-size:14px;margin-top:8px}
+</style>
+<section id="v-add" class="view" hidden>
+<div class="vh"><h2>Add a letter</h2></div>
+<div class="pick"><label for="file">PDF / text file<small id="fileName">Choose the letter copy</small><input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain"></label><button type="button" id="pasteShow">Paste text<small>Paste the mail text</small></button></div>
+<div class="f" id="pasteWrap" hidden><textarea id="paste" placeholder="Paste the mail text here" aria-label="Mail text"></textarea><button class="btn ghost" id="scanBtn" type="button">Find dates and details</button></div>
+<div id="scanMsg" aria-live="polite"></div>
+<div id="found" class="found"></div>
+<form id="addForm" class="f">
+<label>Subject<input id="fSub" required></label>
+<div class="row2"><label>Section<select id="fSec" required></select></label><label>Type<select id="fKind"><option>Reply due</option><option>Meeting / VC</option><option>Report due</option><option>Other action</option></select></label></div>
+<div class="row2"><label>Due / meeting date<input id="fDue" type="date" required></label><label>Time (optional)<input id="fTime" type="time"></label></div>
+<details class="more"><summary>More details (letter no., date, sender, reminders)</summary><div class="f">
+<div class="row2"><label>Letter / file no.<input id="fRef"></label><label>Letter date<input id="fDate" type="date"></label></div>
+<label>From<input id="fFrom" list="fromList" placeholder="e.g. CAG HQ, New Delhi"></label>
+<datalist id="fromList"><option value="CAG HQ, New Delhi"><option value="Govt of Odisha, Finance Department"><option value="Govt of Odisha, Works Department"><option value="Govt of Odisha, Water Resources Department"><option value="Govt of Odisha, Forest Department"></datalist>
+<label>Venue / VC link<input id="fVenue"></label>
+<fieldset style="border:0;padding:0;margin:0"><legend style="font-size:14px;font-weight:500;margin-bottom:6px">Reminder days (set by type)</legend><div class="chips" id="fRem"></div></fieldset>
+<label>Action needed (short note)<textarea id="fNote"></textarea></label>
+<details id="txtBox" hidden><summary>Full letter text</summary><pre id="txt"></pre></details>
+</div></details>
+<button class="btn" id="saveBtn" type="submit">Save</button>
+<div id="saveMsg" aria-live="polite"></div>
+</form>
+</section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:12px}
+.chart{background:var(--card);border-radius:14px;padding:14px 16px}
+.chart h3{font-size:19px;margin-bottom:10px}
+.pie{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.donut{position:relative;width:min(170px,44vw);flex:none}
+.donut svg{display:block;width:100%;height:auto}
+.donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:22%}
+.donut .ctr b{font:600 30px/1 Spectral,serif}
+.donut .ctr span{font-size:12px;color:var(--mute);line-height:1.2}
+.legend{list-style:none;margin:0;padding:0;flex:1 1 140px;display:grid;gap:2px}
+.legend button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-radius:8px;padding:6px;min-height:36px;text-align:start;font-size:14px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.legend b{margin-inline-start:auto;font-weight:600}
+.legend small{display:block;color:var(--red);font-size:12px;line-height:1.2}
+.legend em{display:block;font-style:normal;color:var(--mute);font-size:12px;line-height:1.2}
+.sbar{display:grid;gap:8px}
+.sbar div{font-size:14px}
+.sbar .r{display:flex;justify-content:space-between;gap:8px}
+.sbar .tr{height:10px;background:var(--bg);border-radius:5px;margin-top:3px}
+.sbar .tr span{display:block;height:100%;background:var(--acc);border-radius:5px}
+</style>
+<section id="v-report" class="view" hidden>
+<div class="vh"><h2>Report</h2><span class="note">Pending letters only</span></div>
+<div class="charts" id="charts">
+<div class="chart"><h3>Pending by group</h3><div class="pie"><div class="donut" id="donut"></div><ul class="legend" id="legend"></ul></div></div>
+<div class="chart"><h3>Sections with most pending</h3><div class="sbar" id="secbar"></div></div>
+</div>
+<p class="empty" id="noReport" hidden>No pending letters.</p>
+<div class="bar"><button class="btn ghost" id="grpBtn" type="button">Group-wise list</button><button class="btn ghost" id="listBtn" type="button">Section-wise list</button><button class="btn ghost" id="sumBtn" type="button">Summary for PAG</button></div>
+<div id="listBox" class="sub"></div>
+</section>
+
+<style>
+.box{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:16px}
+.box h3{font-size:21px;margin-bottom:6px}
+.box ol{margin:0;padding-inline-start:20px;font-size:15px}
+.box ol li{margin-bottom:4px}
+.gbox{border-top:1px solid var(--line);padding:4px 0}
+.gbox>summary{display:flex;gap:10px;align-items:center;min-height:52px;cursor:pointer;padding:6px 0}
+.gbox>summary i{width:12px;height:12px;border-radius:3px;flex:none}
+.gbox>summary em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.gbox[open]{padding-bottom:12px}
+.gbox .row2 label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.gbox input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:40px}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.schip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 2px 2px 10px;font-size:13px}
+.schip i{width:8px;height:8px;border-radius:50%}
+.schip b{color:var(--acc)}
+.schip button{background:none;border:0;color:var(--mute);width:30px;height:30px;border-radius:50%;font-size:16px}
+.addsec{display:flex;gap:8px}.addsec input{flex:1}
+.secrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.secrow span{display:flex;align-items:center;gap:8px}
+.secrow i{width:12px;height:12px;border-radius:3px;flex:none}
+.secrow button{background:none;border:0;color:var(--red);min-height:44px;padding:0 8px}
+.sync{border:2px solid var(--acc)}
+.live{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ok)}.live i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px light-dark(#dcefd9,#1f3320)}
+.lrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lrow b{font-size:15px}.lrow .note{display:block}.lrow .bar .btn{min-height:40px;padding:8px 12px;font-size:14px}
+pre.rules{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:240px;overflow:auto}
+.kvs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;margin:6px 0 10px}
+.kvs dt{color:var(--mute)}.kvs dd{margin:0}
+</style>
+<section id="v-set" class="view" hidden>
+<div class="vh"><h2>Settings</h2></div>
+
+<div class="box sync" id="cloudBox"><h3>Cloud – live on all devices</h3><div id="clBody"></div><div id="clMsg" class="note" aria-live="polite" style="margin-top:8px"></div></div>
+<div class="box" id="linkBox" hidden><h3>One link for all sections (view only)</h3><p class="note" style="margin-top:0">Send this one link to every section. Anyone who opens it sees all pending letters – subject, dates, meeting details – and can pick their own group or section. No PDF copy, no mail text, no history, and nothing can be changed. It updates by itself, so send it only once.</p><div id="links"></div>
+<details style="margin-top:10px"><summary>Stop the old link</summary><p class="note">Makes a new link. The link already sent will stop working.</p><button class="btn warn" type="button" id="lkReset">Make a new link</button></details></div>
+<div class="box" id="syncBox"><h3>Sync by file: computer ↔ mobile</h3>
+<p class="note" style="margin-top:0">On one device tap “Send sync” and send the file to yourself on WhatsApp or mail. On the other device tap “Receive sync” and choose that file. The data is merged: new letters are added, the later change wins, and history from both sides is kept.</p>
+<dl class="kvs"><dt>This device</dt><dd><input id="devName" class="flt" style="width:100%;padding:6px 10px;min-height:36px;font-weight:500;color:var(--ink)" placeholder="e.g. Office PC / Mobile" aria-label="Device name"></dd><dt>Last sent</dt><dd id="lastOut">—</dd><dt>Last received</dt><dd id="lastIn">—</dd></dl>
+<div class="f" style="margin-top:0"><label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="syFull" style="width:auto;min-height:0"> Send all data (first time); otherwise only new changes</label>
+<label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="syPdf" checked style="width:auto;min-height:0"> Include PDF copies</label></div>
+<div class="bar" style="margin-top:12px"><button class="btn" id="syOut" type="button">Send sync</button><label class="btn ghost" for="syIn" style="cursor:pointer">Receive sync<input type="file" id="syIn" accept=".txt,.json,text/plain,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+<details style="margin-top:10px"><summary>Sync by text (without a file)</summary><div class="f"><div class="bar"><button class="btn ghost" id="syCopy" type="button">Copy sync text</button></div><textarea id="syTxt" placeholder="Paste the sync text from the other device here, then tap “Receive from text”" aria-label="Sync text"></textarea><button class="btn ghost" id="syTxtIn" type="button">Receive from text</button></div></details>
+<div id="syMsg" class="note" aria-live="polite" style="margin-top:8px"></div></div>
+
+<div class="box"><h3>Groups and sections</h3><p class="note" style="margin-top:0">Your office’s groups and sections.</p>
+<div id="secList"></div>
+<form id="secForm" class="f" style="grid-template-columns:minmax(0,1fr) auto;align-items:end"><label>Add a new group<input id="secNew" placeholder="e.g. DAG (Inspection)"></label><button class="btn" type="submit">Add group</button></form></div>
+
+<div class="box"><h3>Phone calendar alarms</h3><p class="note" style="margin-top:0">All pending letters in one calendar file. Opening it makes your Calendar app set a 10 AM alarm on each letter’s reminder days.</p><button class="btn ghost" type="button" id="icsAll">Add all pending to calendar</button><div id="icsMsg" class="note" aria-live="polite" style="margin-top:8px"></div></div>
+
+<div class="box"><h3>Signature on reminder notes</h3><div class="f" style="margin-top:4px"><textarea id="sig" style="min-height:70px" aria-label="Signature"></textarea><button class="btn ghost" type="button" id="sigSave">Save</button><span id="sigMsg" class="note"></span></div></div>
+
+<div class="box"><h3>Backup</h3><p class="note" style="margin-top:0">Data lives only in this device’s browser. Clearing browser data erases it, so save a backup file once a week.</p>
+<div class="bar"><button class="btn ghost" id="bkBtn" type="button">Save backup file</button><label class="btn ghost" for="rsFile" style="cursor:pointer">Restore from backup<input type="file" id="rsFile" accept=".txt,.json,text/plain,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+<div id="bkMsg" class="note" aria-live="polite" style="margin-top:8px"></div></div>
+
+
+</section>
+</main>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:15}
+.nav button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);position:relative}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:var(--acc)}
+.nav .add span.c{background:var(--acc);color:var(--accink);border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.nav .add svg{stroke:var(--accink)}
+.nav .dot{position:absolute;top:8px;left:calc(50% + 6px);background:var(--red);color:var(--bg);font-size:11px;border-radius:99px;padding:0 6px;line-height:18px}
+@media(min-width:900px){.nav{max-width:900px;margin:0 auto;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+</style>
+<nav class="nav" aria-label="Main">
+<button type="button" data-v="today" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today<span class="dot" id="navDot" hidden></span></button>
+<button type="button" data-v="all"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Letters</button>
+<button type="button" data-v="add" class="add"><span class="c"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Add</button>
+<button type="button" data-v="report"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Report</button>
+<button type="button" data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
+</nav>
+
+<style>
+#sheet{position:fixed;inset:0;background:rgba(30,22,10,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.pane{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+@media(min-width:760px){#sheet{align-items:center}.pane{border-radius:16px}}
+.pane h2{font-size:25px;margin:8px 0 10px}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;font-size:14px;margin:12px 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.curst{background:var(--card);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.curst b{display:block;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.acts .btn{flex:1 1 140px}
+.tl{list-style:none;padding:0;margin:8px 0 0 6px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 14px 16px;font-size:14px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.tl li.s::before{background:var(--amb)}
+.tl time{display:block;font-size:12px;color:var(--mute)}
+.x{float:right;background:var(--card);border:0;border-radius:50%;width:44px;height:44px;font-size:22px;line-height:1}
+.pages canvas{display:block;width:100%;height:auto;margin:0 0 8px;border:1px solid var(--line);background:#fff}
+.linkbtn{background:none;border:0;color:var(--acc);padding:0;min-height:0;font-weight:600;text-decoration:underline}
+</style>
+<div id="sheet" hidden><div class="pane" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="x" data-a="close" aria-label="Close">×</button><div id="pInfo"></div><div id="pSub" class="sub"></div><h3 style="font-size:20px;margin-top:8px">History</h3><ol class="tl" id="pHist"></ol></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmt(new Date());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
+const days=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const nice=s=>okDate(s)?parse(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
+const stamp=ms=>ms?new Date(ms).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+const DEF_GROUPS=[{"name": "DAG (Admn.)", "officer": "", "secs": ["ADMN", "CONFIDENTIAL", "OE", "PAO-1", "PAO-2", "PAO-3", "PAO-4", "O&M AND WELFARE SECTION", "RECORD-2", "DAK SECTION", "VIGILANCE CELL", "HINDI CELL", "RTI CELL", "GRIEVANCE CELL", "EDP CELL"]}, {"name": "DAG (A/Cs & VLC)", "officer": "", "secs": ["TM-1", "TM-2", "CTS", "TRY-2", "TRY-4", "TRY-5", "TRY-6", "TRY-7", "C R CELL", "DEPOSIT", "AC-I", "AC-II", "VLC-1", "VLC-2", "VLC-3", "VLC-4", "VLC-5", "VLC (SS)", "LTA-I", "LTA-II", "LTA-III", "VLC (B & R)", "IFMS", "GST CELL", "DIGITIZATION"]}, {"name": "DAG (Funds)", "officer": "", "secs": ["FM", "FUND 1", "FUND 2", "FUND 3", "FUND 4", "FUND 5", "FUND 6", "FUND 7", "FUND 8", "FUND 9", "FUND 10", "FUND 11", "FMS", "FUND LIBRARY", "S&D CELL", "GPF (SS)", "GPF (Debit)", "GPF (Clearance)"]}, {"name": "DAG (Pension)", "officer": "", "secs": ["PM", "SAI PENSION-1", "SAI PENSION-2", "SAI PENSION-3", "SAI PENSION-4", "SAI PENSION-5", "SAI PENSION-6", "SAI PENSION-7", "SAI PENSION-8", "SAI PENSION-9", "SAI PENSION-10", "PENSION-7", "FSS", "SAI RRD", "PEN LIBRARY", "SCANNING CELL", "SAI PENSION (SS) CELL"]}, {"name": "Sr. DAG (Works A/Cs)", "officer": "", "secs": ["WM", "WME", "RECORD & ESTATE", "RMSG", "DAG/CONF", "F.C.-I", "F.C.-II", "VLC-I", "VLC-II", "VLC-III", "VLC-IV", "VLC-V", "VLC-VI", "VLC-VII"]}, {"name": "A G Group", "officer": "Directly under PAG", "secs": ["AG SECTT", "BOOK / RBD", "APPROPRIATION", "IAD"]}];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const DEF_SIG='Secretary to the PAG\nO/o the Principal Accountant General (A&E), Odisha';
+const REMS=[[7,'7 days before'],[3,'3 days before'],[1,'1 day before'],[0,'On due date']];
+const KDEF={'Reply due':[3,1,0],'Meeting / VC':[1,0],'Report due':[3,1,0],'Other action':[1,0]};
+const STATUS=['Under examination in section','Draft reply under preparation','Draft put up to AAO / Sr. AO','Pending with DAG','Pending with Sr. DAG','Pending with PAG','Information awaited from field / other office','Interim reply sent','Approved, reply being dispatched'];
+const SERIES=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
+const groupIdx=s=>{const i=groups.findIndex(g=>g.secs.includes(s));return i<0?groups.length:i};
+const allGroups=()=>groups.concat([{name:'Other',officer:'',secs:[]}]);
+const gColor=i=>'var('+(i<8&&i<groups.length?SERIES[i]:'--sx')+')';
+const secColor=s=>gColor(groupIdx(s));
+const gLabel=g=>g.name+(g.officer?' – '+g.officer:'');
+function secOptions(first){return (first||'')+groups.map((g,i)=>`<optgroup label="${esc(gLabel(g))}">${g.secs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>`).join('')}
+const codeOf=m=>m.code||('D'+String(m.id).slice(-4).toUpperCase());
+
+let idb=null,mails=new Map(),groups=clone(DEF_GROUPS),secs=[],groupsAt=0,sig=DEF_SIG,sigAt=0,tombs=[],openId=null,events=[],pendingFile=null,lastText='',dl=null,pieSel=null,listSt='pending',remTouched=false;
+let secView='all';try{secView=localStorage.getItem('patraSec')||'all'}catch(e){}
+
+/* ---------- storage on this device ---------- */
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('dakRegister',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('mails',{keyPath:'id'});d.createObjectStore('events',{keyPath:'id'}).createIndex('mail','mailId');d.createObjectStore('files',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(store,mode),s=t.objectStore(store);let out;const r=fn(s);if(r&&'onsuccess' in r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error||new Error('Save failed'))})}
+const getAll=st=>tx(st,'readonly',s=>s.getAll());
+const put=(st,v)=>tx(st,'readwrite',s=>s.put(v));
+const del=(st,k)=>tx(st,'readwrite',s=>s.delete(k));
+const get=(st,k)=>tx(st,'readonly',s=>s.get(k));
+const evFor=id=>tx('events','readonly',s=>s.index('mail').getAll(id));
+const setMeta=(k,v)=>{const o={k,v,at:Date.now()};if(MIRROR_META.includes(k))cloudPut('meta',o);return put('meta',o)};
+async function saveMail(m){m.updatedAt=Date.now();await put('mails',m);mails.set(m.id,m);cloudPut('letters',m);schedulePublish();return m}
+async function purgeLocal(id){
+  const m=mails.get(id);
+  const keys=await tx('events','readonly',s=>s.index('mail').getAllKeys(id));
+  if(keys&&keys.length)await tx('events','readwrite',s=>{keys.forEach(k=>s.delete(k))});
+  if(m&&m.fileId)await del('files',m.fileId);
+  await del('mails',id);mails.delete(id);
+}
+async function deleteMail(id){if(cloudOn){cloudPut('letters',{id,deleted:true,updatedAt:Date.now()});try{const q=await fdb.collection('events').where('mailId','==',id).get();q.docs.forEach(d=>cloudDel('events',d.id))}catch(e){}}await purgeLocal(id);schedulePublish();tombs=tombs.filter(t=>t.id!==id).concat({id,at:Date.now()});await setMeta('tombs',tombs)}
+async function log(id,text,patch,detail,kind){
+  const eid=uid(),ev={id:eid,mailId:id,text,at:Date.now(),detail:detail||'',kind:kind||'',dev:devName||''};await put('events',ev);cloudPut('events',ev);
+  await saveMail({...mails.get(id),...(patch||{})});
+  return eid;
+}
+function fail(e){$('warn').hidden=false;$('warn').textContent='Could not save: '+(e&&e.message||e)+'. Open the app in Chrome (not a private tab) and try again.'}
+
+/* ---------- files out ---------- */
+async function saveFile(name,data,type){
+  if(dl){await dl.save({filename:name,data:typeof data==='string'?data:await data.text()});return 'saved'}
+  const b=data instanceof Blob?data:new Blob([data],{type:type||'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return 'downloaded';
+}
+async function shareOrSave(name,text,title){
+  const f=new File([text],name,{type:'text/plain'});
+  if(!dl&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title});return 'shared'}catch(e){if(e.name==='AbortError')return 'cancel'}}
+  return saveFile(name,text,'text/plain');
+}
+
+/* ---------- navigation ---------- */
+const VIEWS=['today','all','add','report','set'];
+const HASH={today:'today',all:'letters',add:'add',report:'report',set:'options'},UNHASH=Object.fromEntries(Object.entries(HASH).map(([k,v])=>[v,k]));
+const remember=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const recall=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function show(v,keepScroll){remember('patraView',v);try{if(location.hash!=='#'+HASH[v])history.replaceState(null,'','#'+HASH[v])}catch(e){}
+  for(const b of document.querySelectorAll('.nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');for(const s of VIEWS)$('v-'+s).hidden=s!==v;if(!keepScroll)scrollTo(0,0);if(v==='report')renderCharts()}
+addEventListener('hashchange',()=>{const v=UNHASH[location.hash.slice(1)];if(v&&$('v-'+v).hidden)show(v)});
+let saveScroll=0;addEventListener('scroll',()=>{clearTimeout(saveScroll);saveScroll=setTimeout(()=>remember('patraScroll',String(scrollY)),300)},{passive:true});
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
+
+/* ---------- helpers ---------- */
+function remInfo(m){if(m.status!=='pending'||!okDate(m.due))return {due:false};const t=today(),left=days(t,m.due);return {due:(left<0||(m.rems||[]).includes(left))&&m.lastRem!==t,left}}
+const visible=m=>secView==='all'||(secView.startsWith('g:')?groupIdx(m.section)===+secView.slice(2):m.section===secView);
+const flatSecs=()=>{secs=groups.flatMap(g=>g.secs)};flatSecs();
+const match=(m,q)=>!q||[m.subject,m.ref,m.from,m.section,m.summary,codeOf(m),m.cur&&m.cur.s].join(' ').toLowerCase().includes(q);
+const whenTxt=m=>{const l=days(today(),m.due);return l<0?plural(-l,'day')+' overdue':l===0?'due today':plural(l,'day')+' left'};
+const stAge=m=>m.cur&&m.cur.at?Math.floor((Date.now()-m.cur.at)/864e5):null;
+const optLegend=c=>'Reply with: CODE  OPTION NO.  remarks\n'+STATUS.map((s,i)=>`${i+1} = ${s}`).join('\n')+`\nExample: ${c||'D7K2'} 4 file with DAG since ${nice(today())}`;
+function pendingSorted(filter){return [...mails.values()].filter(m=>m.status==='pending'&&filter(m)).sort((a,b)=>((a.due||'9')+(a.time||'')).localeCompare((b.due||'9')+(b.time||'')))}
+
+/* ---------- cards & lists ---------- */
+function card(m){
+  const l=okDate(m.due)?days(today(),m.due):0,r=remInfo(m),pend=m.status==='pending',age=stAge(m);
+  const cls=pend?(l<0?'over':l===0?'today2':''):'';
+  return `<button class="item ${cls}" data-id="${esc(m.id)}"><div class="t">${esc(m.subject)}</div><div class="m"><span class="tag" style="box-shadow:inset 3px 0 0 ${secColor(m.section)}">${esc(m.section)}</span><span class="code">${esc(codeOf(m))}</span><span>${esc(m.kind)} · ${nice(m.due)}${m.time?' '+esc(m.time):''}</span>${pend?`<span>${whenTxt(m)}</span>`:`<span class="tag ok">${m.status==='replied'?'Replied':'Closed'}</span>`}${r.due?'<span class="tag rem">Reminder due</span>':''}</div></button>`;
+}
+function grouped(list){
+  const t=today(),g={over:[],today:[],week:[],later:[]},lab={over:'Overdue',today:'Due today',week:'Next 7 days',later:'Later'};
+  for(const m of list){const l=okDate(m.due)?days(t,m.due):99;(l<0?g.over:l===0?g.today:l<=7?g.week:g.later).push(m)}
+  return {g,lab};
+}
+function renderStats(){
+  const t=today();let o=0,d=0,w=0,r=0;
+  for(const m of mails.values()){if(m.status!=='pending'||!okDate(m.due))continue;const l=days(t,m.due);if(l<0)o++;else if(l===0)d++;else if(l<=7)w++;if(remInfo(m).due)r++}
+  $('sOver').textContent=o;$('sToday').textContent=d;$('sWeek').textContent=w;$('sRem').textContent=r;
+  $('navDot').hidden=!r;$('navDot').textContent=r;
+}
+function renderTodayList(){
+  const {g,lab}=grouped(pendingSorted(()=>true));
+  const keys=['over','today','week'].filter(k=>g[k].length);
+  $('todayList').innerHTML=keys.length?keys.map(k=>`<div class="grp"><h3>${lab[k]} <small>${g[k].length}</small></h3>${g[k].map(card).join('')}</div>`).join('')
+    :`<p class="empty">${mails.size?'Nothing due in the next 7 days. Other letters are under “Letters”.':'No letters yet. Tap “Add” below to enter the first time-bound letter.'}</p>`;
+}
+function renderAllList(){
+  const q=$('q').value.trim().toLowerCase();
+  if(listSt==='pending'){
+    const list=pendingSorted(m=>visible(m)&&match(m,q)),{g,lab}=grouped(list);
+    $('allList').innerHTML=list.length?Object.keys(g).filter(k=>g[k].length).map(k=>`<div class="grp"><h3>${lab[k]} <small>${g[k].length}</small></h3>${g[k].map(card).join('')}</div>`).join(''):`<p class="empty">${q?'No pending letter matches that search.':'No pending letters.'}</p>`;
+  }else{
+    const list=[...mails.values()].filter(m=>m.status!=='pending'&&visible(m)&&match(m,q)).sort((a,b)=>(b.closedAt||0)-(a.closedAt||0));
+    $('allList').innerHTML=list.length?`<div class="grp"><h3>Closed <small>${list.length}</small></h3>${list.map(card).join('')}</div>`:'<p class="empty">No closed letters.</p>';
+  }
+}
+function renderSecs(){
+  $('secView').innerHTML='<option value="all">All sections</option>'+groups.map((g,i)=>`<optgroup label="${esc(gLabel(g))}"><option value="g:${i}">All of ${esc(g.name)}</option>${g.secs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>`).join('');
+  if(secView!=='all'&&!(secView.startsWith('g:')&&+secView.slice(2)<groups.length)&&!secs.includes(secView))secView='all';
+  $('secView').value=secView;
+  const cur=$('fSec').value;
+  $('fSec').innerHTML=secOptions('<option value="">Choose…</option>');
+  if(secs.includes(cur))$('fSec').value=cur;
+  const pend=[...mails.values()].filter(m=>m.status==='pending');
+  $('secList').innerHTML=groups.map((g,gi)=>`<details class="gbox" data-g="${gi}" ${openG.has(gi)?'open':''}><summary><i style="background:${gColor(gi)}"></i><span><b>${esc(g.name)}</b><em>${esc(g.officer)} · ${plural(g.secs.length,'section')}</em></span></summary><div class="row2"><label>Group<input data-f="name" value="${esc(g.name)}"></label><label>Officer (optional)<input data-f="officer" value="${esc(g.officer)}"></label></div>
+    <div class="schips">${g.secs.map((x,si)=>{const n=pend.filter(m=>m.section===x).length;return `<span class="schip"><i style="background:${gColor(gi)}"></i>${esc(x)}${n?` <b>${n}</b>`:''}<button type="button" data-rm="${si}" aria-label="Remove ${esc(x)}">×</button></span>`}).join('')}</div>
+    <div class="addsec"><input data-f="new" placeholder="Add a section to ${esc(g.name)}" aria-label="New section"><button class="btn ghost" type="button" data-add>Add</button></div>
+    ${g.secs.length?'':'<button class="linkbtn" type="button" data-delg style="color:var(--red);margin-top:6px">Remove this empty group</button>'}</details>`).join('');
+}
+function renderAll(){
+  $('conn').textContent=(cloudOn?'● Live · ':'')+plural(mails.size,'letter')+(cloudOn?'':' on this device');
+  $('todayDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+  renderStats();renderToday();renderTodayList();renderAllList();renderSecs();if(!$('v-report').hidden)renderCharts();if(openId)renderSheet();
+}
+$('q').addEventListener('input',renderAllList);
+$('secView').addEventListener('change',e=>{secView=e.target.value;try{localStorage.setItem('patraSec',secView)}catch(x){}renderAllList()});
+document.querySelector('#v-all .seg').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;listSt=b.dataset.st;for(const x of document.querySelectorAll('#v-all .seg button'))x.setAttribute('aria-pressed',x===b);$('purgeBox').innerHTML='';renderAllList()});
+for(const id of ['todayList','allList'])$(id).addEventListener('click',e=>{const b=e.target.closest('.item');if(b)openMail(b.dataset.id)});
+
+/* ---------- today's reminders: one message, one tap ---------- */
+let bMode='one',lastBatch=null,todayKey='';
+const remDueList=()=>pendingSorted(m=>remInfo(m).due);
+function batchLine(m,i){return `${i}. ${m.subject}\n   ${m.kind}: ${nice(m.due)}${m.time?' '+m.time:''} (${whenTxt(m)})${m.ref?' · Ref: '+m.ref:''}`}
+function batchBody(list,showGroups){
+  const out=[];
+  allGroups().forEach((g,gi)=>{const gl=list.filter(m=>groupIdx(m.section)===gi);if(!gl.length)return;
+    const ss=[...new Set(gl.map(m=>m.section))];
+    out.push((showGroups?`== ${gLabel(g)} ==\n`:'')+ss.map(x=>`*${x}*\n`+gl.filter(m=>m.section===x).map((m,i)=>batchLine(m,i+1)).join('\n')).join('\n\n'))});
+  return out.join('\n\n');
+}
+function batchText(list,label,showGroups){
+  return `Reminder – time-bound letters${label?' – '+label:''} (${nice(today())})\n\n${batchBody(list,showGroups)}\n\nThe sections concerned are requested to send the replies before the due dates.\n\n${sig}`;
+}
+const keyMatch=(m,k)=>k==='*'||(k.startsWith('g:')?groupIdx(m.section)===+k.slice(2):m.section===k);
+function renderToday(force){
+  const list=remDueList(),key=bMode+'|'+list.map(m=>m.id).join(',');
+  if(lastBatch&&!force)return;
+  if(key===todayKey&&!force)return;todayKey=key;
+  const box=$('todayBox');
+  if(!list.length){box.innerHTML='';return}
+  const ss=[...new Set(list.map(m=>m.section))],gs=allGroups().map((g,gi)=>({g,gi,l:list.filter(m=>groupIdx(m.section)===gi)})).filter(x=>x.l.length);
+  const block=(t,k,label,n)=>`<div class="f"><label>${esc(label)} · ${plural(n,'letter')}<textarea data-k="${esc(k)}" style="min-height:${k==='*'?170:120}px">${esc(t)}</textarea></label><div class="bar"><a class="btn wa" href="${esc(wa(t))}" target="_blank" rel="noopener" data-send="${esc(k)}" data-via="WhatsApp">WhatsApp + log</a><button class="btn ghost" type="button" data-send="${esc(k)}" data-via="NIC mail">Copy for NIC mail + log</button></div></div>`;
+  box.innerHTML=`<div class="today"><b>Today’s reminders: ${plural(list.length,'letter')}</b><span class="note">${esc(ss.join(', '))} · one tap sends and records a reminder in every letter’s history</span>
+  <div class="seg" role="group" aria-label="How to send"><button type="button" data-m="one" aria-pressed="${bMode==='one'}">One for all</button><button type="button" data-m="grp" aria-pressed="${bMode==='grp'}">Per group</button><button type="button" data-m="sec" aria-pressed="${bMode==='sec'}">Per section</button></div>
+  ${bMode==='one'?block(batchText(list,'',true),'*','For the office WhatsApp group or one mail to all',list.length)
+   :bMode==='grp'?gs.map(x=>block(batchText(x.l,x.g.name,false),'g:'+x.gi,gLabel(x.g),x.l.length)).join('')
+   :ss.map(s=>{const ms=list.filter(m=>m.section===s);return block(batchText(ms,s,false),s,s,ms.length)}).join('')}
+  <div id="batchDone"></div></div>`;
+  for(const t of box.querySelectorAll('textarea[data-k]'))t.addEventListener('input',()=>{t.closest('.f').querySelector('a[data-send]').href=wa(t.value)});
+}
+async function sendBatch(el){
+  const key=el.dataset.send,via=el.dataset.via,ta=el.closest('.f').querySelector('textarea');
+  if(via!=='WhatsApp')copy(ta,el);
+  const list=remDueList().filter(m=>keyMatch(m,key));if(!list.length)return;
+  const undo=[];
+  try{for(const m of list){const prev={lastRem:m.lastRem||'',remCount:m.remCount||0},n=prev.remCount+1;const eid=await log(m.id,`Reminder ${n} sent to ${m.section} via ${via} (daily batch)`,{lastRem:today(),remCount:n},ta.value);undo.push({id:m.id,eid,prev})}}catch(e){fail(e)}
+  lastBatch=(lastBatch||[]).concat(undo);
+  el.closest('.f').innerHTML=`<div class="done">${esc(key==='*'?'All sections':key.startsWith('g:')?allGroups()[+key.slice(2)].name:key)}: ${plural(undo.length,'reminder')} logged (${esc(via)}).</div>`;
+  $('batchDone').innerHTML=`<div class="bar" style="margin-top:10px"><button class="btn ghost" type="button" id="bUndo">Undo – not actually sent</button></div>`;
+  renderStats();renderTodayList();renderAllList();
+}
+async function undoBatch(){
+  if(!lastBatch)return;
+  try{for(const u of lastBatch){await del('events',u.eid);cloudDel('events',u.eid);await saveMail({...mails.get(u.id),...u.prev})}}catch(e){fail(e)}
+  lastBatch=null;renderAll();renderToday(true);
+}
+$('todayBox').addEventListener('click',e=>{
+  const m=e.target.closest('[data-m]');if(m){bMode=m.dataset.m;renderToday(true);return}
+  if(e.target.id==='bUndo')return undoBatch();
+  const s=e.target.closest('[data-send]');if(s)sendBatch(s);
+});
+document.querySelectorAll('.stat')[3].addEventListener('click',()=>$('todayBox').scrollIntoView({block:'nearest'}));
+function copy(t,b){navigator.clipboard.writeText(t.value).then(()=>{b.textContent='Copied'},()=>{t.removeAttribute('readonly');t.select();try{document.execCommand('copy');b.textContent='Copied'}catch(x){b.textContent='Select & copy'}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;copy(b.closest('.f').querySelector('textarea'),b)});
+
+/* ---------- report ---------- */
+function renderCharts(){
+  const pend=[...mails.values()].filter(m=>m.status==='pending');
+  $('charts').hidden=!pend.length;$('noReport').hidden=!!pend.length;if(!pend.length)return;
+  const t=today(),rows=[];
+  allGroups().forEach((g,gi)=>{const ms=pend.filter(m=>groupIdx(m.section)===gi);if(ms.length)rows.push({s:g.name,gi,sub:g.officer,n:ms.length,o:ms.filter(m=>okDate(m.due)&&days(t,m.due)<0).length,c:gColor(gi)})});
+  const tot=pend.length,R=70,C=2*Math.PI*R,gap=rows.length>1?3:0;let off=0;
+  const segs=rows.map(r=>{const len=r.n/tot*C,seg=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${r.c}" stroke-width="${pieSel===r.s?34:28}" stroke-dasharray="${Math.max(len-gap,0.5)} ${C}" stroke-dashoffset="${-off}" data-s="${esc(r.s)}" style="cursor:pointer"><title>${esc(r.s)}: ${r.n}</title></circle>`;off+=len;return seg}).join('');
+  const sel=rows.find(r=>r.s===pieSel);
+  $('donut').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Pending letters by group, ${tot} in all"><g transform="rotate(-90 100 100)">${segs}</g></svg><div class="ctr"><b>${sel?sel.n:tot}</b><span>${sel?esc(sel.s)+(sel.o?' · '+sel.o+' overdue':''):'pending letters'}</span></div>`;
+  $('legend').innerHTML=rows.map(r=>`<li><button type="button" data-s="${esc(r.s)}" data-gi="${r.gi}"><i style="background:${r.c}"></i><span>${esc(r.s)}${r.sub?`<em>${esc(r.sub)}</em>`:''}${r.o?` <small>${r.o} overdue</small>`:''}</span><b>${r.n}</b></button></li>`).join('');
+  const bs={};for(const m of pend)bs[m.section]=(bs[m.section]||0)+1;const top=Object.entries(bs).sort((a,b)=>b[1]-a[1]).slice(0,10),mx2=top[0][1];
+  $('secbar').innerHTML=top.map(([k,n])=>`<div><div class="r"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${secColor(k)};margin-right:6px"></i>${esc(k)}</span><b>${n}</b></div><div class="tr"><span style="width:${n/mx2*100}%;background:${secColor(k)}"></span></div></div>`).join('');
+}
+$('donut').addEventListener('click',e=>{const c=e.target.closest('circle[data-s]');pieSel=c&&pieSel!==c.dataset.s?c.dataset.s:null;renderCharts()});
+$('donut').addEventListener('mouseover',e=>{const c=e.target.closest('circle[data-s]');if(c&&pieSel!==c.dataset.s){pieSel=c.dataset.s;renderCharts()}});
+$('legend').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.dataset.s==='Other')return;secView='g:'+b.dataset.gi;try{localStorage.setItem('patraSec',secView)}catch(x){}listSt='pending';renderAllList();renderSecs();show('all')});
+function secListText(s){
+  const list=pendingSorted(m=>m.section===s);if(!list.length)return '';
+  return `Pending time-bound letters – ${s} (as on ${nice(today())})\n\n`+list.map((m,i)=>batchLine(m,i+1)).join('\n\n')+`\n\nKindly send the replies before the due dates.\n\n${sig}`;
+}
+function groupListText(gi){
+  const g=allGroups()[gi],list=pendingSorted(m=>groupIdx(m.section)===gi);if(!list.length)return '';
+  return `Pending time-bound letters – ${gLabel(g)} (as on ${nice(today())})\n\n${batchBody(list,false)}\n\nKindly have the replies sent before the due dates.\n\n${sig}`;
+}
+function sumText(){
+  const pend=pendingSorted(()=>true),t=today(),ov=m=>days(t,m.due)<0;
+  const o=pend.filter(ov).length,d=pend.filter(m=>days(t,m.due)===0).length,w=pend.filter(m=>{const l=days(t,m.due);return l>0&&l<=7}).length;
+  const by=allGroups().map((g,gi)=>{const ms=pend.filter(m=>groupIdx(m.section)===gi);if(!ms.length)return '';const n=ms.filter(ov).length;const ss=[...new Set(ms.map(m=>m.section))].map(x=>`${x}: ${ms.filter(m=>m.section===x).length}`).join(', ');return `${gLabel(g)}: ${ms.length} pending${n?' ('+n+' overdue)':''}\n   ${ss}`}).filter(Boolean).join('\n');
+  const od=pend.filter(ov).map((m,i)=>`${i+1}. ${m.subject} – ${m.section} – due ${nice(m.due)}`).join('\n');
+  return `Status of time-bound letters as on ${nice(t)}\n\nTotal pending: ${pend.length}\nOverdue: ${o} · Due today: ${d} · Due in next 7 days: ${w}\n\nGroup-wise:\n${by||'—'}${od?'\n\nOverdue letters:\n'+od:''}\n\n${sig}`;
+}
+function textBlock(label,t){return `<div class="f"><label>${esc(label)}<textarea readonly style="min-height:140px">${esc(t)}</textarea></label><div class="bar"><a class="btn wa" href="${esc(wa(t))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost" type="button" data-copy>Copy</button></div></div>`}
+$('grpBtn').addEventListener('click',()=>{const gs=allGroups().map((g,gi)=>gi).filter(gi=>groupListText(gi));$('listBox').innerHTML=gs.length?'<b>Pending list for each group (send to the DAG)</b>'+gs.map(gi=>textBlock(gLabel(allGroups()[gi]),groupListText(gi))).join(''):'<p class="note" style="margin:0">No pending letters.</p>'});
+$('listBtn').addEventListener('click',()=>{const ss=[...new Set(pendingSorted(()=>true).map(m=>m.section))].filter(s=>secListText(s));$('listBox').innerHTML=ss.length?'<b>Pending list for each section</b>'+ss.map(s=>textBlock(s,secListText(s))).join(''):'<p class="note" style="margin:0">No pending letters.</p>'});
+$('sumBtn').addEventListener('click',()=>{$('listBox').innerHTML='<b>Summary for PAG / DAG</b>'+textBlock('Summary',sumText())});
+
+/* ---------- paste section replies ---------- */
+let parsed=[];
+function openPaste(text){
+  const box=$('pasteBox');$('purgeBox').innerHTML='';
+  box.innerHTML=`<b>Replies from sections</b><p class="note">One or more WhatsApp messages. Every line with a letter code is read, e.g. “D7K2 4 file with DAG”.</p><div class="f"><div class="row2"><label>From section<select id="rpSec">${secOptions('<option value="">As per letter</option>')}</select></label><label>Received via<select id="rpVia"><option>WhatsApp</option><option>NIC mail</option><option>Phone call</option><option>In person</option></select></label></div><textarea id="rpTxt" placeholder="Paste the replies here" style="min-height:110px"></textarea><button class="btn ghost" type="button" id="rpRead">Read replies</button><div id="rpPrev"></div></div>`;
+  $('rpRead').addEventListener('click',readReplies);
+  if(text){$('rpTxt').value=text;readReplies()}
+}
+
+function readReplies(){
+  const txt=$('rpTxt').value,byCode=new Map([...mails.values()].map(m=>[codeOf(m),m]));parsed=[];
+  for(const line of txt.split(/\n+/)){
+    const re=/\b(D[0-9A-Z]{4})\b/gi;let r,found=[];while(r=re.exec(line))found.push({c:r[1].toUpperCase(),i:r.index,end:re.lastIndex});
+    found.forEach((f,k)=>{const seg=line.slice(f.end,k+1<found.length?found[k+1].i:undefined).replace(/^[\s:\-–.,)]+/,'');const n=seg.match(/^(\d{1,2})\b[\s:\-–.,)]*/);let st='',rem=seg;if(n&&+n[1]>=1&&+n[1]<=STATUS.length){st=STATUS[+n[1]-1];rem=seg.slice(n[0].length)}
+      parsed.push({m:byCode.get(f.c),code:f.c,st,rem:rem.trim(),line:line.trim()})});
+  }
+  $('rpPrev').innerHTML=parsed.length?`<div class="prev">${parsed.map((p,i)=>`<label><input type="checkbox" data-p="${i}" ${p.m&&(p.st||p.rem)?'checked':''} ${p.m?'':'disabled'}><span><b class="code">${esc(p.code)}</b> ${p.m?esc(p.m.subject):'<span style="color:var(--red)">No letter with this code</span>'}<br>${p.st?'<b>'+esc(p.st)+'</b>':'<i>Status unchanged</i>'}${p.rem?' – '+esc(p.rem):''}</span></label>`).join('')}</div><button class="btn" type="button" id="rpApply" style="margin-top:10px;width:100%">Add ticked updates to history</button>`:'<p class="note">No letter codes found. Codes look like D7K2.</p>';
+  const ap=$('rpApply');if(ap)ap.addEventListener('click',applyReplies);
+}
+async function applyReplies(){
+  const via=$('rpVia').value,from=$('rpSec').value;let n=0;$('rpApply').disabled=true;
+  try{for(const cb of document.querySelectorAll('#rpPrev input[data-p]:checked')){const p=parsed[+cb.dataset.p];if(!p.m)continue;const who=from||p.m.section;const s=p.st||(p.m.cur&&p.m.cur.s)||'Remark';
+    await log(p.m.id,`Status from ${who} (via ${via}): ${p.st||'remark'}${p.rem?' – '+p.rem:''}`,{cur:{s,r:p.rem,at:Date.now(),by:who}},p.line,'status');n++}
+    $('pasteBox').innerHTML=`<p class="note" style="margin:0">${plural(n,'update')} added to history.</p>`;renderAll();
+  }catch(e){fail(e);$('rpApply').disabled=false}
+}
+
+/* ---------- delete closed ---------- */
+$('purgeBtn').addEventListener('click',()=>{
+  const box=$('purgeBox');$('pasteBox').innerHTML='';if(box.innerHTML){box.innerHTML='';return}
+  box.innerHTML=`<b>Final delete – remove everywhere</b><div class="f"><label>Which ones<select id="pgAge"><option value="due">All letters whose due date has passed</option><option value="0">All closed letters</option><option value="30">Closed more than 30 days ago</option><option value="90">Closed more than 90 days ago</option></select></label><p class="note" id="pgCount"></p><div class="bar"><button class="btn warn" type="button" id="pgGo">Delete</button><button class="btn ghost" type="button" id="pgNo">Cancel</button></div></div>`;
+  const pick=()=>{const v=$('pgAge').value;if(v==='due'){const t=today();return [...mails.values()].filter(m=>okDate(m.due)&&m.due<t)}const age=+v,cut=Date.now()-age*864e5;return [...mails.values()].filter(m=>m.status!=='pending'&&(age===0||(m.closedAt||0)<cut))};
+  const upd=()=>{const n=pick().length;$('pgCount').textContent=n?`${plural(n,'letter')} with PDF copies, notes and history will be deleted from this device, all your devices, the cloud server and the sections’ link. This cannot be undone.`:'No letters match.';$('pgGo').disabled=!n};
+  upd();$('pgAge').addEventListener('change',upd);$('pgNo').addEventListener('click',()=>box.innerHTML='');
+  $('pgGo').addEventListener('click',async()=>{$('pgGo').disabled=true;try{for(const m of pick())await deleteMail(m.id);box.innerHTML='';renderAll()}catch(e){fail(e)}});
+});
+
+/* ---------- sections & signature ---------- */
+const openG=new Set();
+$('secList').addEventListener('toggle',e=>{const d=e.target.closest('.gbox');if(!d)return;const gi=+d.dataset.g;d.open?openG.add(gi):openG.delete(gi)},true);
+async function saveGroups(g){groups=g;groupsAt=Date.now();flatSecs();try{await setMeta('groups',groups)}catch(e){fail(e)}renderAll()}
+$('secForm').addEventListener('submit',e=>{e.preventDefault();const v=$('secNew').value.trim();if(!v)return;$('secNew').value='';saveGroups(groups.concat({name:v,officer:'',secs:[]}))});
+$('secList').addEventListener('change',e=>{const f=e.target.dataset.f;if(f!=='name'&&f!=='officer')return;const gi=+e.target.closest('.gbox').dataset.g;const g=clone(groups);g[gi][f]=e.target.value.trim();saveGroups(g)});
+$('secList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='new'){e.preventDefault();e.target.closest('.gbox').querySelector('[data-add]').click()}});
+$('secList').addEventListener('click',e=>{const box=e.target.closest('.gbox');if(!box)return;const gi=+box.dataset.g;
+  if(e.target.closest('[data-add]')){const inp=box.querySelector('[data-f=new]'),v=inp.value.trim();if(!v)return;if(secs.includes(v)){inp.value='';inp.placeholder=v+' already exists';return}const g=clone(groups);g[gi].secs.push(v);saveGroups(g);return}
+  const rm=e.target.closest('[data-rm]');if(rm){if(!rm.dataset.sure){rm.dataset.sure='1';rm.textContent='✓?';rm.title='Tap again to remove';return}const g=clone(groups);g[gi].secs.splice(+rm.dataset.rm,1);saveGroups(g);return}
+  if(e.target.closest('[data-delg]')){const g=clone(groups);g.splice(gi,1);saveGroups(g)}});
+$('sigSave').addEventListener('click',async()=>{sig=$('sig').value.trim()||DEF_SIG;sigAt=Date.now();try{await setMeta('sig',sig);$('sigMsg').textContent='Saved.'}catch(e){fail(e)}});
+
+/* ---------- calendar (.ics) ---------- */
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function icsEvent(m){
+  const d=m.due.replace(/-/g,''),now=new Date(),st=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+'00Z';
+  const timed=/^\d{2}:\d{2}$/.test(m.time||'');
+  const start=timed?`DTSTART:${d}T${m.time.replace(':','')}00`:`DTSTART;VALUE=DATE:${d}`;
+  const end=timed?`DTEND:${d}T${pad(Math.min(+m.time.slice(0,2)+1,23))}${m.time.slice(3)}00`:`DTEND;VALUE=DATE:${addDays(m.due,1).replace(/-/g,'')}`;
+  const alarms=(m.rems&&m.rems.length?m.rems:[0]).map(n=>{const trig=timed?(n?`-P${n}D`:'-PT1H'):(n?`-PT${n*24-10}H`:'PT10H');return `BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${icsEsc('['+m.section+'] '+m.subject)}\r\nTRIGGER:${trig}\r\nEND:VALARM`}).join('\r\n');
+  return `BEGIN:VEVENT\r\nUID:${m.id}@patra\r\nDTSTAMP:${st}\r\n${start}\r\n${end}\r\nSUMMARY:${icsEsc(`[${m.section}] ${m.kind}: ${m.subject}`)}\r\nDESCRIPTION:${icsEsc(`Code ${codeOf(m)}\nRef: ${m.ref||'-'}\nFrom: ${m.from||'-'}${m.summary?'\n'+m.summary:''}`)}${m.venue?'\r\nLOCATION:'+icsEsc(m.venue):''}\r\n${alarms}\r\nEND:VEVENT`;
+}
+const icsFile=list=>`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//PATRA//EN\r\nCALSCALE:GREGORIAN\r\n${list.map(icsEvent).join('\r\n')}\r\nEND:VCALENDAR\r\n`;
+async function saveIcs(list,name,msgEl){
+  if(!list.length){msgEl.textContent='No pending letters with a due date.';return}
+  try{await saveFile(name,icsFile(list),'text/calendar');msgEl.textContent=`Calendar file saved (${plural(list.length,'letter')}). Open it from Downloads and tap Add / Import in your Calendar app.`}catch(e){msgEl.textContent='Not saved: '+(e.message||e)}
+}
+$('icsAll').addEventListener('click',()=>saveIcs(pendingSorted(m=>okDate(m.due)),`patra-due-dates-${today()}.ics`,$('icsMsg')));
+
+/* ---------- letter sheet ---------- */
+async function openMail(id,sub){openId=id;remember('patraOpen',id);events=[];$('sheet').hidden=false;$('pSub').innerHTML='';renderSheet();if(sub)setSub(sub);await loadEvents()}
+async function loadEvents(){if(!openId)return;try{events=(await evFor(openId)).sort((a,b)=>a.at-b.at)}catch(e){events=[]}renderHist()}
+function closeSheet(){$('sheet').hidden=true;openId=null;remember('patraOpen',null);$('pSub').innerHTML=''}
+function renderHist(){$('pHist').innerHTML=events.length?events.slice().reverse().map(e=>`<li class="${e.kind==='status'?'s':''}"><time>${esc(stamp(e.at))}</time>${esc(e.text)}${e.detail?`<details><summary>${e.kind==='status'?'Original message':'Note sent'}</summary><pre>${esc(e.detail)}</pre></details>`:''}</li>`).join(''):'<li>No history yet.</li>'}
+function renderSheet(){
+  const m=mails.get(openId);
+  if(!m){$('pInfo').innerHTML='<p>This letter is no longer in the register.</p>';$('pHist').innerHTML='';return}
+  const t=today(),pend=m.status==='pending',r=remInfo(m),age=stAge(m);
+  const remDates=(m.rems||[]).slice().sort((a,b)=>b-a).map(n=>{const d=addDays(m.due,-n);return nice(d)+(d<t?' (passed)':d===t?' (today)':'')}).join(', ')||'None';
+  $('pInfo').innerHTML=`<span class="tag" style="box-shadow:inset 3px 0 0 ${secColor(m.section)}">${esc(m.section)}</span> <span class="code">${esc(codeOf(m))}</span> ${pend?(r.due?'<span class="tag rem">Reminder due today</span>':''):`<span class="tag ok">${m.status==='replied'?'Replied':'Closed'}</span>`}
+  <h2 id="dTitle">${esc(m.subject)}</h2>
+  <dl class="kv">
+  <dt>${esc(m.kind)}</dt><dd><b>${nice(m.due)}${m.time?' at '+esc(m.time):''}</b>${pend?' · '+whenTxt(m):''}</dd>
+  ${m.venue?`<dt>Venue / link</dt><dd>${esc(m.venue)}</dd>`:''}
+  <dt>Letter no.</dt><dd>${esc(m.ref||'—')}</dd><dt>Dated</dt><dd>${nice(m.date)}</dd><dt>From</dt><dd>${esc(m.from||'—')}</dd>
+  ${m.interim?`<dt>Interim reply</dt><dd>${esc(m.interim)}</dd>`:''}
+  <dt>Reminder days</dt><dd>${esc(remDates)}</dd><dt>Reminders sent</dt><dd>${m.remCount||0}${m.lastRem?' · last on '+nice(m.lastRem):''}</dd>
+  ${m.replyRef?`<dt>Reply</dt><dd>${esc(m.replyRef)}</dd>`:''}
+  <dt>Copy</dt><dd>${m.fileId?`<button class="linkbtn" data-a="view">View ${esc(m.fileName||'copy')}</button>`:'No file attached'}</dd>
+  </dl>
+  ${m.summary?`<p style="margin:8px 0">${esc(m.summary)}</p>`:''}
+  ${m.body?`<details><summary>Mail text</summary><pre>${esc(m.body)}</pre></details>`:''}
+  <div class="acts">${pend?`<button class="btn" data-a="rem">Send reminder</button><button class="btn ghost" data-a="reply">Replied / close</button><button class="btn ghost" data-a="due">Change due date</button><button class="btn ghost" data-a="cal">Calendar alarm</button><button class="btn ghost" data-a="note">Add note</button>`
+  :`<button class="btn ghost" data-a="reopen">Reopen</button><button class="btn ghost" data-a="note">Add note</button>`}${(!pend||(okDate(m.due)&&m.due<t))?'<button class="btn warn" data-a="delask">Final delete – remove everywhere</button>':'<button class="btn ghost" data-a="delask" style="color:var(--red)">Delete</button>'}</div>`;
+}
+function remText(m){
+  const l=days(today(),m.due),n=(m.remCount||0)+1;
+  const state=l<0?`The due date passed ${plural(-l,'day')} ago and the matter is still pending.`:l===0?'The matter is due today.':`Only ${plural(l,'day')} remain.`;
+  const need=m.kind==='Meeting / VC'?`a meeting / VC on ${nice(m.due)}${m.time?' at '+m.time:''}${m.venue?' ('+m.venue+')':''}`:`${m.kind==='Report due'?'a report':m.kind==='Other action'?'action':'a reply'} by ${nice(m.due)}${m.time?' '+m.time:''}`;
+  return `Sub: ${n>1?'Reminder '+n:'Reminder'} – ${m.subject}\n\nRef: ${m.ref||'—'}${okDate(m.date)?' dated '+nice(m.date):''}${m.from?', from '+m.from:''}\n\nThe above letter requires ${need}. ${state}\n\n${m.section} section is requested to take necessary action and furnish the reply to the PAG Secretariat before the due date.${m.summary?'\n\nAction needed: '+m.summary:''}\n\n${sig}`;
+}
+function setSub(kind){
+  const m=mails.get(openId);if(!m){$('pSub').innerHTML='';return}
+  const S={
+    saved:`<b>✓ Saved – code ${esc(codeOf(m))}</b><p class="note" style="margin:4px 0 8px">Also set alarms in your phone calendar for the reminder days?</p><div class="bar"><button class="btn" type="button" data-a="docal">Set calendar alarm</button><button class="btn ghost" type="button" data-a="cancel">No</button></div><div id="calMsg" class="note" aria-live="polite" style="margin-top:8px"></div>`,
+    stat:`<b>Update status</b><p class="note">Add a fresh entry any day; older entries stay in the history.</p><div class="f">
+      <label>Status<select id="stSel">${STATUS.map(s=>`<option ${m.cur&&m.cur.s===s?'selected':''}>${esc(s)}</option>`).join('')}<option>Other</option></select></label>
+      <label>Remarks<textarea id="stRem" placeholder="e.g. File sent to DAG on 20.12, expected back tomorrow"></textarea></label>
+      <div id="intBox" class="row2" hidden><label>Interim reply no. / date<input id="intRef"></label><label>New due date (if extended)<input id="intDue" type="date"></label></div>
+      <div class="row2"><label>Reported by<select id="stBy"><option>${esc(m.section)}</option><option>Self</option><option>${esc(allGroups()[groupIdx(m.section)].name)} office</option><option>Other</option></select></label><label>Received via<select id="stVia"><option>Phone call</option><option>WhatsApp</option><option>NIC mail</option><option>In person</option><option>Seen in file</option></select></label></div>
+      <button class="btn" type="button" data-a="dostat">Save status</button></div>`,
+    rem:`<b>Reminder – ${esc(m.section)}</b><div class="f"><textarea id="remTxt" style="min-height:220px">${esc(remText(m))}</textarea>
+      <div class="bar"><a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener" data-a="logwa">WhatsApp + log</a><button class="btn ghost" type="button" data-a="lognic">Copy for NIC mail + log</button></div><div id="subMsg" class="note" aria-live="polite"></div></div>`,
+    reply:`<b>Close this letter</b><div class="f"><label>Final reply no. / date (optional)<input id="repRef"></label><div class="bar"><button class="btn" type="button" data-a="dorep">Mark replied</button><button class="btn ghost" type="button" data-a="doclose">Close – no reply needed</button></div></div>`,
+    due:`<b>Change due date</b><div class="f"><div class="row2"><label>New date<input id="newDue" type="date" value="${esc(m.due)}"></label><label>Reason<input id="dueWhy" placeholder="e.g. extension granted"></label></div><button class="btn" type="button" data-a="dodue">Save</button></div>`,
+    note:`<b>Add a note</b><div class="f"><textarea id="noteTxt" placeholder="e.g. Discussed with Sr. AO"></textarea><button class="btn" type="button" data-a="donote">Add to history</button></div>`,
+    cal:`<b>Phone calendar alarm</b><p class="note">Alarms at 10 AM on this letter’s reminder days${m.time?' (and 1 hour before the meeting)':''}. Open the file from Downloads and tap Add.</p><button class="btn" type="button" data-a="docal">Save calendar file</button><div id="calMsg" class="note" aria-live="polite" style="margin-top:8px"></div>`,
+    delask:`<b>Remove this letter everywhere?</b><p class="note">The letter, its PDF copy, its notes and its whole history will be deleted from this device, from all your other devices, from the cloud server and from the sections’ link. This cannot be undone.</p><div class="bar"><button class="btn warn" type="button" data-a="dodel">Yes, delete everywhere</button><button class="btn ghost" type="button" data-a="cancel">Keep it</button></div>`,
+    view:`<b>${esc(m.fileName||'Letter copy')}</b><div class="pages" id="pages"><p class="note">Loading…</p></div>`
+  };
+  $('pSub').innerHTML=S[kind]||'';
+  if(kind==='rem'){const t=$('remTxt'),w=$('waBtn'),u=()=>w.href=wa(t.value);u();t.addEventListener('input',u)}
+  if(kind==='stat'){const s=$('stSel'),u=()=>$('intBox').hidden=s.value!=='Interim reply sent';u();s.addEventListener('change',u)}
+  if(kind==='view')viewFile(m);
+  if(kind!=='saved')$('pSub').scrollIntoView({block:'nearest'});
+}
+async function viewFile(m){
+  const box=$('pages');
+  try{
+    const f=await get('files',m.fileId);if(!f){box.innerHTML='<p class="note">The PDF copy stays on the device where the letter was added'+(m.fileDev?' ('+esc(m.fileDev)+')':'')+'. It is not shared to other devices or links.</p>';return}
+    if(!/pdf/i.test(f.type)&&!/\.pdf$/i.test(f.name)){box.innerHTML=`<pre style="white-space:pre-wrap">${esc(await f.blob.text())}</pre>`;return}
+    const L=await loadPdf(),pdf=await L.getDocument({data:new Uint8Array(await f.blob.arrayBuffer())}).promise;box.innerHTML='';
+    const w=Math.min(box.clientWidth||600,900);
+    for(let i=1;i<=Math.min(pdf.numPages,30);i++){if(openId!==m.id)return;const p=await pdf.getPage(i),v0=p.getViewport({scale:1}),vp=p.getViewport({scale:(w/v0.width)*Math.min(devicePixelRatio||1,2)});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;box.appendChild(c);await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+  }catch(e){box.innerHTML='<p class="note">Could not show the copy: '+esc(e.message||e)+'</p>'}
+}
+async function act(a,btn){
+  const m=mails.get(openId);if(a==='close')return closeSheet();if(!m)return;
+  const run=async(text,patch,detail,kind)=>{btn.disabled=true;try{await log(m.id,text,patch,detail,kind);$('pSub').innerHTML='';renderAll();await loadEvents()}catch(e){btn.disabled=false;fail(e)}};
+  switch(a){
+    case 'stat':case 'rem':case 'reply':case 'due':case 'note':case 'delask':case 'view':case 'cal':setSub(a);break;
+    case 'cancel':$('pSub').innerHTML='';break;
+    case 'docal':saveIcs([m],`patra-${codeOf(m)}.ics`,$('calMsg'));break;
+    case 'logwa':case 'lognic':{const via=a==='logwa'?'WhatsApp':'NIC mail';if(a==='lognic')copy($('remTxt'),btn);const n=(m.remCount||0)+1;const txt=$('remTxt').value;
+      try{await log(m.id,`Reminder ${n} sent to ${m.section} via ${via}`,{lastRem:today(),remCount:n},txt);$('pSub').innerHTML=`<div class="done">Reminder ${n} logged (${via}).</div>`;renderAll();await loadEvents()}catch(e){fail(e)}break}
+    case 'dostat':{
+      const s=$('stSel').value,rem=$('stRem').value.trim(),by=$('stBy').value,via=$('stVia').value;
+      if(s==='Other'&&!rem){$('stRem').focus();return}
+      const patch={cur:{s,r:rem,at:Date.now(),by}};let text=`Status${by==='Self'?'':' from '+by} (${via}): ${s}${rem?' – '+rem:''}`;
+      if(s==='Interim reply sent'){const ir=$('intRef').value.trim(),nd=$('intDue').value;if(ir){patch.interim=ir;text+=` · Interim reply ${ir}`}if(okDate(nd)&&nd!==m.due){patch.due=nd;patch.lastRem='';text+=` · Due date ${nice(m.due)} se ${nice(nd)}`}}
+      await run(text,patch,'','status');break}
+    case 'dorep':{const r=$('repRef').value.trim();await run('Final reply sent'+(r?': '+r:''),{status:'replied',closedAt:Date.now(),replyRef:r});break}
+    case 'doclose':await run('Closed – no reply needed',{status:'closed',closedAt:Date.now()});break;
+    case 'dodue':{const d=$('newDue').value,w=$('dueWhy').value.trim();if(!okDate(d)||d===m.due)return;await run(`Due date ${nice(m.due)} se ${nice(d)}${w?' – '+w:''}`,{due:d,lastRem:''});break}
+    case 'donote':{const t=$('noteTxt').value.trim();if(!t)return;await run('Note: '+t);break}
+    case 'reopen':await run('Reopened',{status:'pending',closedAt:0});break;
+    case 'dodel':btn.disabled=true;try{await deleteMail(m.id);closeSheet();renderAll()}catch(e){btn.disabled=false;fail(e)}break;
+  }
+}
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))return closeSheet();const b=e.target.closest('[data-a]');if(!b)return;if(b.tagName==='A'&&b.dataset.a!=='logwa')return;act(b.dataset.a,b)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+
+/* ---------- add letter: reading & dates ---------- */
+let pdfP=null;
+const PDFV='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('PDF reader could not load; check the internet connection'));document.head.appendChild(s)});
+function loadPdf(){return pdfP||(pdfP=loadScript(PDFV+'pdf.worker.min.js').then(()=>loadScript(PDFV+'pdf.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=PDFV+'pdf.worker.min.js';return L}).catch(e=>{pdfP=null;throw e}))}
+async function readFile(file){
+  if(file.type==='text/plain'||/\.txt$/i.test(file.name))return await file.text();
+  const L=await loadPdf(),pdf=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let text='';
+  for(let i=1;i<=Math.min(pdf.numPages,10);i++){const p=await pdf.getPage(i),c=await p.getTextContent();text+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n\n'}
+  return text.replace(/[ \t]+/g,' ').replace(/\n /g,'\n').trim();
+}
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,thirty:30};
+function mk(y,m,d){y=+y;if(y<100)y+=2000;m=+m;d=+d;if(m<1||m>12||d<1||d>31||y<2000||y>2100)return '';const x=new Date(y,m-1,d);return x.getMonth()===m-1?fmt(x):''}
+function findDetails(text){
+  const T=text.replace(/\u00a0/g,' '),hits=[],seen=new Set();
+  const ctx=i=>T.slice(Math.max(0,i-60),i).replace(/\s+/g,' ').trim();
+  const after=(i,n)=>T.slice(i,i+n).replace(/\s+/g,' ');
+  const DUE=/(by|before|latest|positively|not later than|on or before|last date|deadline|within|reach|furnish|submit|send)\W*$/i,MEET=/(meeting|vc|video\s*conf|held|scheduled|review|conference|at\s*$)/i,DATED=/(dated|dt\.?|date)\W*$/i;
+  const add=(iso,i,len)=>{if(!iso||seen.has(iso+i))return;seen.add(iso+i);const c=ctx(i);const tail=after(i+len,40);const tm=tail.match(/^\W{0,6}(?:at\s*)?(\d{1,2})[.:](\d{2})\s*(a\.?m\.?|p\.?m\.?|hrs|hours)?/i);let time='';if(tm){let h=+tm[1];const ap=(tm[3]||'').toLowerCase();if(ap.startsWith('p')&&h<12)h+=12;if(ap.startsWith('a')&&h===12)h=0;if(h<24)time=pad(h)+':'+tm[2]}
+    hits.push({iso,ctx:c,src:after(i,len),time,due:DUE.test(c),meet:MEET.test(c),dated:DATED.test(c)})};
+  let r;const re1=/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})\b/g;while(r=re1.exec(T))add(mk(r[3],r[2],r[1]),r.index,r[0].length);
+  const mon='(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+  const re2=new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?'+mon+',?\\s+(\\d{4})','gi');while(r=re2.exec(T))add(mk(r[3],MON[r[2].slice(0,3).toLowerCase()],r[1]),r.index,r[0].length);
+  const re3=new RegExp('\\b'+mon+'\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})','gi');while(r=re3.exec(T))add(mk(r[3],MON[r[1].slice(0,3).toLowerCase()],r[2]),r.index,r[0].length);
+  hits.sort((a,b)=>a.iso.localeCompare(b.iso));
+  const dated=hits.find(h=>h.dated)||null,base=dated?dated.iso:today();
+  const re4=/within\s+(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|thirty)\s*\(?\d*\)?\s*(working\s+)?(days?|weeks?|months?)/gi;
+  while(r=re4.exec(T)){const n=+r[1]||NUMW[r[1].toLowerCase()];if(!n)continue;const u=r[3].toLowerCase();const iso=u.startsWith('w')?addDays(base,n*7):u.startsWith('m')?(()=>{const d=parse(base);d.setMonth(d.getMonth()+n);return fmt(d)})():addDays(base,n);hits.push({iso,ctx:'',src:r[0]+(dated?' of letter date':' from today'),time:'',due:true,meet:false,dated:false})}
+  if(/by return|immediately|at the earliest|most urgent|top priority/i.test(T))hits.push({iso:addDays(today(),2),ctx:'',src:'Marked urgent / “by return” – 2 days from today',time:'',due:true,meet:false,dated:false});
+  const ref=(T.match(/\b(?:Letter\s*No|L\.?\s*No|F\.?\s*No|File\s*No|D\.?O\.?\s*No|Memo\s*No|No)\s*\.?\s*[:\-]?\s*([A-Z0-9][A-Za-z0-9()\/.\-&,]{3,}(?:\s?[\/\-]\s?[A-Za-z0-9().\-&]+)*)/i)||[])[1]||'';
+  const sub=((T.match(/\bSub(?:ject)?\s*[:.\-–]\s*([^\n]{5,250})/i)||[])[1]||'').replace(/\s+/g,' ').replace(/\s*(Ref|Sir|Madam)[.:\s].*$/i,'').trim();
+  let from='';if(/Comptroller\s*(and|&)\s*Auditor\s*General/i.test(T)&&!/Accountant General/i.test(T.slice(0,300)))from='CAG HQ, New Delhi';else{const d=T.match(/Government of Odisha\W{0,6}([A-Za-z &]{3,40}?Department)/i);if(d)from='Govt of Odisha, '+d[1].replace(/\s+/g,' ').trim().toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());else if(/Government of Odisha/i.test(T))from='Govt of Odisha'}
+  const meet=/\b(meeting|video\s*conferenc|VC)\b/i.test(T);
+  const venue=((T.match(/(?:venue|place)\s*[:\-]\s*([^\n]{4,120})/i)||[])[1]||(T.match(/https?:\/\/[^\s)]+/)||[])[0]||'').trim();
+  return {hits,dated,ref,sub,from,meet,venue};
+}
+$('fRem').innerHTML=REMS.map(([n,l])=>`<label><input type="checkbox" id="rem${n}"> ${l}</label>`).join('');
+function setRems(kind){const d=KDEF[kind]||[1,0];for(const[n]of REMS)$('rem'+n).checked=d.includes(n)}
+setRems('Reply due');
+$('fKind').addEventListener('change',()=>{if(!remTouched)setRems($('fKind').value)});
+$('fRem').addEventListener('change',()=>remTouched=true);
+const setv=(id,v)=>{if(v)$(id).value=v};
+$('pasteShow').addEventListener('click',()=>{$('pasteWrap').hidden=false;$('paste').focus()});
+$('file').addEventListener('change',e=>{pendingFile=e.target.files[0]||null;$('fileName').textContent=pendingFile?pendingFile.name:'Choose the letter copy';if(pendingFile)scan()});
+$('scanBtn').addEventListener('click',scan);
+let lastHits=[];
+async function scan(){
+  const msg=$('scanMsg'),pasted=$('paste').value.trim();
+  if(!pendingFile&&!pasted){msg.textContent='Choose a file or paste the text first.';return}
+  msg.textContent='Reading…';$('found').innerHTML='';
+  try{
+    let text=pasted;
+    if(pendingFile){const t=await readFile(pendingFile);text=(t+(pasted?'\n\n'+pasted:'')).trim()}
+    lastText=text.slice(0,20000);$('txtBox').hidden=!text;$('txt').textContent=text;
+    if(text.replace(/\s/g,'').length<40){msg.textContent='No readable text found – this looks like a scanned copy. Fill in the subject, section and date; the copy will still be saved with the letter.';return}
+    const d=findDetails(text);lastHits=d.hits;
+    setv('fRef',d.ref);setv('fSub',d.sub);setv('fFrom',d.from);if(d.dated)$('fDate').value=d.dated.iso;
+    if(d.meet){$('fKind').value='Meeting / VC';if(!remTouched)setRems('Meeting / VC')}setv('fVenue',d.venue);
+    const likely=d.hits.filter(h=>h.due||h.meet).filter(h=>h.iso>=today()).sort((a,b)=>a.iso.localeCompare(b.iso))[0];
+    if(likely&&!$('fDue').value){$('fDue').value=likely.iso;if(likely.time)$('fTime').value=likely.time}
+    $('found').innerHTML=d.hits.length?'<b style="font-size:14px">Dates found – tap to use</b>'+d.hits.map((h,i)=>`<div class="hit ${h===likely?'likely':''}"><b>${nice(h.iso)}${h.time?' · '+esc(h.time):''}</b>${h===likely?' <span class="tag rem">Set as due date</span>':h.dated?' <span class="tag">Letter date?</span>':''}<div>${h.ctx?`<q>…${esc(h.ctx)}</q> `:''}<b>${esc(h.src)}</b></div><div class="acts"><button type="button" data-h="${i}" data-t="due">Due date</button><button type="button" data-h="${i}" data-t="date">Letter date</button></div></div>`).join(''):'';
+    msg.textContent=(d.hits.length?'Filled in what was found. ':'No dates found in the text. ')+'Choose the section and check the fields before saving.';
+  }catch(e){msg.textContent='Could not read the file: '+(e.message||e)+'. Try pasting the text instead.'}
+}
+$('found').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(!b)return;const h=lastHits[+b.dataset.h];if(!h)return;if(b.dataset.t==='due'){$('fDue').value=h.iso;if(h.time)$('fTime').value=h.time}else $('fDate').value=h.iso;b.textContent='✓'});
+function newCode(){const used=new Set([...mails.values()].map(codeOf));const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c;do{c='D';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)]}while(used.has(c));return c}
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();const msg=$('saveMsg'),btn=$('saveBtn');
+  if(!idb){msg.textContent='This browser cannot store data.';return}
+  if(!$('fSec').value){msg.textContent='Choose the section.';$('fSec').focus();return}
+  btn.disabled=true;msg.textContent='Saving…';
+  try{
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
+    const id=uid();let fileId='',fileName='';
+    if(pendingFile){fileId='f'+id;fileName=pendingFile.name;await put('files',{id:fileId,name:fileName,type:pendingFile.type||'',blob:pendingFile})}
+    const rems=REMS.map(r=>r[0]).filter(n=>$('rem'+n).checked);
+    const m={id,fileDev:devName||'',code:newCode(),ref:$('fRef').value.trim(),date:$('fDate').value,from:$('fFrom').value.trim(),subject:$('fSub').value.trim(),kind:$('fKind').value,due:$('fDue').value,time:$('fTime').value,venue:$('fVenue').value.trim(),section:$('fSec').value,rems,summary:$('fNote').value.trim(),body:lastText||$('paste').value.trim().slice(0,20000),fileId,fileName,status:'pending',createdAt:Date.now(),lastRem:'',remCount:0,closedAt:0,replyRef:'',cur:null,interim:''};
+    await saveMail(m);
+    const rd=rems.length?rems.slice().sort((a,b)=>b-a).map(n=>nice(addDays(m.due,-n))).join(', '):'none';
+    await log(id,`Entered in register as ${m.code} and assigned to ${m.section}. Due ${nice(m.due)}. Reminder days: ${rd}.`);
+    $('addForm').reset();$('paste').value='';$('pasteWrap').hidden=true;$('file').value='';pendingFile=null;lastText='';lastHits=[];remTouched=false;setRems('Reply due');$('found').innerHTML='';$('txtBox').hidden=true;$('fileName').textContent='Choose the letter copy';$('scanMsg').textContent='';document.querySelector('details.more').open=false;
+    msg.textContent='';renderAll();show('today');openMail(id,'saved');
+  }catch(err){msg.textContent='Could not save: '+(err.message||err)}
+  btn.disabled=false;
+});
+
+/* ---------- sync & backup ---------- */
+const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+function fromB64(u){const[h,d]=u.split(',');const bin=atob(d),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||''})}
+let devName='',lastOut=0,lastIn=0;
+async function buildPack(since,withFiles){
+  const [ms,ev,fs]=await Promise.all([getAll('mails'),getAll('events'),withFiles?getAll('files'):Promise.resolve([])]);
+  const mm=ms.filter(m=>(m.updatedAt||m.createdAt||0)>since);
+  const ids=new Set(mm.map(m=>m.id));
+  const ee=ev.filter(e=>e.at>since||ids.has(e.mailId));
+  const need=new Set(mm.map(m=>m.fileId).filter(Boolean));
+  const files=[];for(const f of fs)if(since===0||need.has(f.id))files.push({id:f.id,name:f.name,type:f.type,data:await toB64(f.blob)});
+  return {app:'patra-sync',v:2,from:devName||'device',at:Date.now(),since,groups:{v:groups,at:groupsAt},sig:{v:sig,at:sigAt},mails:mm,events:ee,files,tombs:tombs.filter(t=>t.at>since)};
+}
+async function mergePack(d){
+  if(!d||!(d.app==='patra-sync'||d.app==='dak-register'))throw new Error('This is not a PATRA sync or backup file');
+  let add=0,upd=0,gone=0,ev=0;
+  const tmap=new Map(tombs.map(t=>[t.id,t.at]));
+  for(const t of d.tombs||[]){if(!tmap.has(t.id)||tmap.get(t.id)<t.at)tmap.set(t.id,t.at);const l=mails.get(t.id);if(l&&(l.updatedAt||0)<=t.at){await purgeLocal(t.id);gone++}}
+  tombs=[...tmap].map(([id,at])=>({id,at}));await setMeta('tombs',tombs);
+  for(const x of d.files||[]){const have=await get('files',x.id);if(!have)await put('files',{id:x.id,name:x.name,type:x.type,blob:fromB64(x.data)})}
+  for(const m of d.mails||[]){const ta=tmap.get(m.id);if(ta&&ta>=(m.updatedAt||0))continue;const l=mails.get(m.id);
+    if(!l){await put('mails',m);mails.set(m.id,m);add++}else if((m.updatedAt||0)>(l.updatedAt||0)){await put('mails',m);mails.set(m.id,m);upd++}}
+  for(const e of d.events||[]){if(!mails.has(e.mailId))continue;const have=await get('events',e.id);if(!have){await put('events',e);ev++}}
+  const S=d.groups,G=d.sig;
+  if(S&&Array.isArray(S.v)&&S.v.length&&(S.at||0)>groupsAt){groups=S.v;groupsAt=S.at;flatSecs();await put('meta',{k:'groups',v:groups,at:groupsAt})}
+  if(G&&(G.v||typeof G==='string')){const v=G.v||G,at=G.at||0;if(at>sigAt||d.app==='dak-register'){sig=v;sigAt=at||Date.now();await put('meta',{k:'sig',v,at:sigAt})}}
+  return {add,upd,gone,ev};
+}
+function syncInfo(){$('lastOut').textContent=lastOut?stamp(lastOut):'—';$('lastIn').textContent=lastIn?stamp(lastIn):'—'}
+$('devName').addEventListener('change',async()=>{devName=$('devName').value.trim();try{await setMeta('dev',devName)}catch(e){}});
+$('syOut').addEventListener('click',async()=>{
+  const msg=$('syMsg'),full=$('syFull').checked||!lastOut;msg.textContent='Preparing…';
+  try{
+    const pack=await buildPack(full?0:lastOut-60000,$('syPdf').checked);
+    const n=pack.mails.length+pack.events.length+pack.tombs.length;
+    if(!full&&!n){msg.textContent='No new changes since the last sync.';return}
+    const name=`PATRA-sync-${(devName||'device').replace(/[^\w-]+/g,'-')}-${today()}.txt`;
+    const r=await shareOrSave(name,JSON.stringify(pack),'PATRA sync');
+    if(r==='cancel'){msg.textContent='Sync not sent.';return}
+    lastOut=pack.at;await setMeta('lastOut',lastOut);syncInfo();
+    msg.textContent=`${full?'All data':'New changes'}: ${plural(pack.mails.length,'letter')}, ${plural(pack.events.length,'history entry').replace('entrys','entries')}${pack.files.length?', '+plural(pack.files.length,'PDF'):''}. ${r==='shared'?'Shared.':'File saved in Downloads – send it to yourself on WhatsApp or mail.'} On the other device tap “Receive sync”.`;
+  }catch(e){msg.textContent='Could not make the sync file: '+(e.message||e)}
+});
+async function takeIn(text){
+  const msg=$('syMsg');
+  try{const r=await mergePack(JSON.parse(text));if(cloudOn)await pushLocal();lastIn=Date.now();await setMeta('lastIn',lastIn);syncInfo();renderAll();
+    msg.textContent=`Synced: ${r.add} new letters, ${r.upd} updated, ${r.gone} removed, ${r.ev} history entries.`}
+  catch(e){msg.textContent='Sync failed: '+(e.message||e)}
+}
+$('syIn').addEventListener('change',async e=>{const f=e.target.files[0];if(f)await takeIn(await f.text());e.target.value=''});
+$('syCopy').addEventListener('click',async e=>{const pack=await buildPack(lastOut&&!$('syFull').checked?lastOut-60000:0,false);const ta=$('syTxt');ta.value=JSON.stringify(pack);copy(ta,e.target);lastOut=pack.at;await setMeta('lastOut',lastOut);syncInfo();$('syMsg').textContent='Sync text copied (without PDFs). Send it to yourself on WhatsApp and paste it on the other device.'});
+$('syTxtIn').addEventListener('click',()=>{const t=$('syTxt').value.trim();if(t)takeIn(t)});
+$('bkBtn').addEventListener('click',async()=>{const m=$('bkMsg');m.textContent='Preparing…';try{const p=await buildPack(0,true);await saveFile(`patra-backup-${today()}.txt`,JSON.stringify(p),'text/plain');m.textContent=`Backup saved (${plural(p.mails.length,'letter')}, with PDFs).`}catch(e){m.textContent='Backup not saved: '+(e.message||e)}});
+$('rsFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const r=await mergePack(JSON.parse(await f.text()));if(cloudOn)await pushLocal();renderAll();$('bkMsg').textContent=`Restored: ${r.add} new, ${r.upd} updated. Existing letters were kept.`}catch(err){$('bkMsg').textContent='Restore failed: '+(err.message||err)}e.target.value=''});
+
+/* ---------- shared from other apps (installed app) ---------- */
+async function takeShared(){
+  if(!/[?&]shared=1/.test(location.search)||!('caches' in window))return;
+  try{
+    const c=await caches.open('patra-share'),mr=await c.match('./shared-meta');if(!mr)return;
+    const meta=await mr.json(),fr=await c.match('./shared-file');
+    await c.delete('./shared-meta');await c.delete('./shared-file');history.replaceState(null,'',location.pathname);
+    const text=[meta.title,meta.text,meta.url].filter(Boolean).join('\n').trim();
+    if(fr){const b=await fr.blob();if(/patra-sync|PATRA-sync/i.test(meta.name)||(/^\s*\{/.test(await b.slice(0,20).text())&&/patra-sync|dak-register/.test(await b.slice(0,60).text()))){show('set');await takeIn(await b.text());return}
+      pendingFile=new File([b],meta.name||'letter.pdf',{type:meta.type||b.type});$('fileName').textContent=pendingFile.name;show('add');scan();return}
+    if(text){show('add');$('pasteWrap').hidden=false;$('paste').value=text;scan()}
+  }catch(e){}
+}
+
+/* ---------- install ---------- */
+let instEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('instBtn').hidden=false});
+$('instBtn').addEventListener('click',async()=>{if(!instEvt)return;instEvt.prompt();await instEvt.userChoice.catch(()=>{});instEvt=null;$('instBtn').hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- cloud: live on every device ---------- */
+const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+var MIRROR_META=['groups','sig','viewKeys'];
+let claudeMode=false,fdb=null,fauth=null,cloudOn=false,cloudEmail='',cloudUnsubs=[],viewKeys={},pubTimer=0,cloudCfg=null,authHooked=false;
+const plain=o=>JSON.parse(JSON.stringify(o));
+function cloudErr(e){const m=$('clMsg');if(m)m.textContent='Cloud: '+(e&&(e.code||e.message)||e)}
+function cloudPut(col,o){if(cloudOn&&fdb)fdb.collection(col).doc(String(col==='meta'?o.k:o.id)).set(plain(o)).catch(cloudErr)}
+function cloudDel(col,id){if(cloudOn&&fdb)fdb.collection(col).doc(String(id)).delete().catch(cloudErr)}
+function parseCfg(t){const g=k=>((t.match(new RegExp(k+'["\']?\\s*[:=]\\s*["\']([^"\']+)'))||[])[1]||'');const c={apiKey:g('apiKey'),authDomain:g('authDomain'),projectId:g('projectId'),appId:g('appId')};if(!c.authDomain&&c.projectId)c.authDomain=c.projectId+'.firebaseapp.com';return c.apiKey&&c.projectId?c:null}
+const addScript=src=>new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=()=>rej(new Error('cannot reach the cloud – check the internet'));document.head.appendChild(x)});
+async function cloudInit(cfg){
+  if(!(window.firebase&&firebase.firestore))for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await addScript(FBV+f);
+  if(!fdb){firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(cfg);fauth=firebase.auth();fdb=firebase.firestore();try{await fdb.enablePersistence({synchronizeTabs:true})}catch(e){}}
+}
+async function cloudBoot(){
+  if(window.claude&&window.claude.use){claudeMode=true;renderCloud('Connecting…');
+    let d=null;try{d=await window.claude.use('db')}catch(e){}
+    if(!d){renderCloud('Live link not available in this view. Open this link in Safari / Chrome while signed in to Claude.');return}
+    fdb=d;cloudEmail='your Claude account';startCloud();return}
+  try{cloudCfg=JSON.parse(recall('patraCloud')||'null')}catch(e){cloudCfg=null}
+  if(!cloudCfg)return renderCloud();
+  renderCloud('Connecting to cloud…');setTimeout(()=>{if(!cloudOn&&$('clMsg').textContent==='Connecting to cloud…')$('clMsg').textContent='Sign in to connect this device.'},4000);
+  try{await cloudInit(cloudCfg)}catch(e){renderCloud('Cloud not reachable now ('+e.message+'). Working on this device; changes go up when the internet is back.');return}
+  if(!authHooked){authHooked=true;fauth.onAuthStateChanged(u=>{if(u){cloudEmail=u.email||'';startCloud()}else if(cloudOn){stopCloud();renderCloud()}})}
+}
+async function startCloud(){
+  if(cloudOn)return;cloudOn=true;renderCloud('Joining the cloud…');
+  await pushLocal();
+  cloudUnsubs.push(fdb.collection('letters').onSnapshot(onLetters,cloudErr),fdb.collection('events').onSnapshot(onEvents,cloudErr),fdb.collection('meta').onSnapshot(onMeta,cloudErr));
+  renderCloud('');schedulePublish();
+}
+async function pushLocal(){
+  try{
+    const [cl,ce,cm]=await Promise.all(['letters','events','meta'].map(c=>fdb.collection(c).get()));
+    const cMap=new Map(cl.docs.map(d=>[d.id,d.data()]));
+    for(const [id,c] of cMap)if(c.deleted&&mails.has(id)&&(mails.get(id).updatedAt||0)<=c.updatedAt)await purgeLocal(id);
+    for(const [id,c] of cMap)if(c.deleted&&c.updatedAt<Date.now()-30*864e5)cloudDel('letters',id);
+    for(const m of [...mails.values()]){const c=cMap.get(m.id);if(!c||(!c.deleted&&(m.updatedAt||0)>(c.updatedAt||0)))cloudPut('letters',m)}
+    const ceIds=new Set(ce.docs.map(d=>d.id));for(const e of await getAll('events'))if(!ceIds.has(e.id)&&mails.has(e.mailId))cloudPut('events',e);
+    const cmMap=new Map(cm.docs.map(d=>[d.id,d.data()]));
+    for(const k of MIRROR_META){const l=await get('meta',k),c=cmMap.get(k);if(l&&(!c||(l.at||0)>(c.at||0)))cloudPut('meta',l)}
+  }catch(e){cloudErr(e)}
+}
+function stopCloud(){cloudUnsubs.forEach(u=>{try{u()}catch(e){}});cloudUnsubs=[];cloudOn=false}
+let rT=0;const soon=()=>{clearTimeout(rT);rT=setTimeout(()=>{renderAll();if(openId)loadEvents();renderLinks()},120)};
+async function onLetters(s){
+  for(const ch of s.docChanges()){const id=ch.doc.id,m=ch.doc.data(),l=mails.get(id);
+    if(ch.type==='removed'||(m&&m.deleted)){if(l&&(!m||(l.updatedAt||0)<=(m.updatedAt||0)))await purgeLocal(id);continue}
+    if(!l||(m.updatedAt||0)>(l.updatedAt||0)){await put('mails',m);mails.set(id,m)}}
+  soon();
+}
+async function onEvents(s){for(const ch of s.docChanges()){if(ch.type==='removed')await del('events',ch.doc.id);else{const e=ch.doc.data();if(mails.has(e.mailId))await put('events',e)}}soon()}
+async function onMeta(s){
+  for(const ch of s.docChanges()){if(ch.type==='removed')continue;const o=ch.doc.data();
+    if(o.k==='groups'&&Array.isArray(o.v)&&(o.at||0)>groupsAt){groups=o.v;groupsAt=o.at;flatSecs();await put('meta',o)}
+    if(o.k==='sig'&&(o.at||0)>sigAt){sig=o.v;sigAt=o.at;$('sig').value=sig;await put('meta',o)}
+    if(o.k==='viewKeys'){const l=await get('meta','viewKeys');if(!l||(o.at||0)>(l.at||0)){viewKeys=o.v||{};await put('meta',o)}}}
+  soon();
+}
+/* view-only links */
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
+function linkTargets(){return [['all','All sections']]}
+async function ensureKeys(){let ch=false;for(const [k] of linkTargets())if(!viewKeys[k]){viewKeys[k]=rnd(20);ch=true}if(ch)await setMeta('viewKeys',viewKeys)}
+function schedulePublish(){if(!cloudOn||claudeMode)return;clearTimeout(pubTimer);pubTimer=setTimeout(publishViews,2000)}
+async function publishViews(){
+  if(!cloudOn)return;await ensureKeys();
+  const pend=pendingSorted(()=>true);
+  const item=m=>({code:codeOf(m),subject:m.subject||'',section:m.section||'',group:allGroups()[groupIdx(m.section)].name,kind:m.kind||'',due:m.due||'',time:m.time||'',ref:m.ref||'',date:m.date||'',from:m.from||'',venue:m.venue||'',action:m.summary||'',reminders:m.remCount||0,lastReminder:m.lastRem||''});
+  let sent={};try{sent=JSON.parse(recall('patraPub')||'{}')}catch(e){}
+  for(const [k,title] of linkTargets()){const key=viewKeys[k];if(!key)continue;
+    const list=k==='all'?pend:k.startsWith('g:')?pend.filter(m=>allGroups()[groupIdx(m.section)].name===k.slice(2)):pend.filter(m=>m.section===k.slice(2));
+    const body={title,type:k.split(':')[0],office:'O/o the Principal Accountant General (A&E), Odisha',letters:list.map(item)},h=JSON.stringify(body);
+    if(sent[key]===h)continue;
+    try{await fdb.collection('view').doc(key).set({...body,updatedAt:Date.now()});sent[key]=h}catch(e){cloudErr(e);break}}
+  remember('patraPub',JSON.stringify(sent));
+}
+function viewLink(k){const base=(cloudCfg&&cloudCfg.web)||location.href.split('#')[0].split('?')[0];const u=base.replace(/index\.html$/,'').replace(/\/?$/,'/')+'view.html';return `${u}#v=${viewKeys[k]}&p=${encodeURIComponent(cloudCfg.projectId)}&a=${encodeURIComponent(cloudCfg.apiKey)}`}
+let showAllLinks=false;
+function renderLinks(){
+  const box=$('linkBox');box.hidden=!cloudOn||claudeMode;if(box.hidden)return;
+  const pend=pendingSorted(()=>true),cnt=k=>k==='all'?pend.length:k.startsWith('g:')?pend.filter(m=>allGroups()[groupIdx(m.section)].name===k.slice(2)).length:pend.filter(m=>m.section===k.slice(2)).length;
+  const rows=linkTargets().filter(([k])=>viewKeys[k]&&(showAllLinks||!k.startsWith('s:')||cnt(k)>0));
+  $('links').innerHTML=rows.map(([k,t])=>`<div class="lrow"><span><b>PATRA – pending letters</b><span class="note">${cnt(k)} pending now</span><span class="note" style="word-break:break-all">${esc(viewLink(k))}</span></span><div class="bar"><button class="btn ghost" type="button" data-lk="${esc(k)}">Copy link</button><a class="btn wa" target="_blank" rel="noopener" href="${esc(wa(`PATRA – pending time-bound letters of all sections (view only, updates by itself). Choose your section at the top:\n${viewLink(k)}`))}">WhatsApp</a></div></div>`).join('');
+}
+$('links').addEventListener('click',e=>{if(e.target.id==='lkAll'){showAllLinks=!showAllLinks;renderLinks();return}const b=e.target.closest('[data-lk]');if(!b)return;const t=document.createElement('textarea');t.value=viewLink(b.dataset.lk);b.parentNode.appendChild(t);t.style.position='absolute';t.style.opacity='0';copy(t,b);setTimeout(()=>t.remove(),500)});
+$('lkReset').addEventListener('click',async()=>{if(!cloudOn)return;for(const k of Object.keys(viewKeys)){cloudDel('view',viewKeys[k])}viewKeys={};remember('patraPub',null);await ensureKeys();await publishViews();renderLinks();$('clMsg').textContent='New link made. Send it again to the sections.'});
+const rulesText=em=>`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.token.email in [${em.split(/[,\s]+/).filter(Boolean).map(x=>`'${x.toLowerCase()}'`).join(', ')||"'your@email'"}];
+    }
+    match /letters/{id} { allow read, write: if isOwner(); }
+    match /events/{id}  { allow read, write: if isOwner(); }
+    match /meta/{id}    { allow read, write: if isOwner(); }
+    match /view/{key}   { allow get: if true; allow list: if false; allow write: if isOwner(); }
+  }
+}`;
+function renderCloud(msg){
+  const b=$('clBody');$('syncBox').hidden=cloudOn;
+  if(cloudOn&&claudeMode){b.innerHTML=`<div class="live"><i></i>Live · through your Claude account</div><p class="note">Open this same link on the office PC and on the mobile. Every change on one appears on the other within seconds – even if it was off. PDF copies stay on the device where they were added.</p>`;$('conn').textContent='● Live · '+plural(mails.size,'letter');if(msg!==undefined)$('clMsg').textContent=msg;return}
+  if(claudeMode){b.innerHTML='';if(msg!==undefined)$('clMsg').textContent=msg;return}
+  if(cloudOn){b.innerHTML=`<div class="live"><i></i>Live · signed in as ${esc(cloudEmail)}</div><p class="note">Every change on this device reaches your other devices within seconds, and theirs come here – even if this device was off. PDF copies stay on the device where they were added.</p><div class="bar"><button class="btn ghost" type="button" id="clPub">Refresh section link now</button><button class="btn ghost" type="button" id="clOut">Sign out on this device</button></div>`;
+    $('clPub').onclick=async()=>{remember('patraPub',null);await publishViews();$('clMsg').textContent='Section link refreshed.'};
+    $('clOut').onclick=()=>{fauth.signOut()};
+    renderLinks();$('conn').textContent='● Live · '+plural(mails.size,'letter');if(msg!==undefined)$('clMsg').textContent=msg;return}
+  const has=!!cloudCfg;
+  b.innerHTML=`<p class="note" style="margin-top:0">Connect once on each device (office PC, personal PC, mobile) with the same email and password. After that everything stays the same everywhere by itself.</p>
+  ${has?`<p class="note">Cloud project: <b>${esc(cloudCfg.projectId)}</b> · <button class="linkbtn" type="button" id="clEdit">change</button></p>`:`<div class="f" style="margin-top:0"><label>Firebase config (paste from the Firebase console)<textarea id="clCfg" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…&quot;, … }" style="min-height:110px"></textarea></label><label>Web address of this app<input id="clWeb" placeholder="https://your-name.github.io/patra/" value="${esc(location.protocol==='https:'?location.href.split('#')[0].split('?')[0]:'')}"></label></div>`}
+  <div class="f"><div class="row2"><label>Email<input id="clEmail" type="email" autocomplete="username" value="${esc(recall('patraEmail')||'')}"></label><label>Password<input id="clPw" type="password" autocomplete="current-password"></label></div><button class="btn" type="button" id="clGo">Connect this device</button></div>
+  <details style="margin-top:10px"><summary>One-time setup in Firebase (about 15 minutes)</summary><ol style="font-size:14px;padding-inline-start:20px">
+  <li>Open <b>console.firebase.google.com</b> with your Google account → <b>Create a project</b> (name: patra). Google Analytics can be off.</li>
+  <li><b>Build → Firestore Database → Create database</b>. Location: <b>asia-south1 (Mumbai)</b>. Start in <b>production mode</b>.</li>
+  <li>In Firestore, open the <b>Rules</b> tab, replace everything with the rules below, and <b>Publish</b>.</li>
+  <li><b>Build → Authentication → Get started → Email/Password → Enable</b>. Then <b>Users → Add user</b>: your email and a password.</li>
+  <li><b>Project settings</b> (gear) → <b>Your apps → Web (&lt;/&gt;)</b> → register the app → copy the <b>firebaseConfig</b> block and paste it above.</li>
+  <li>Type the same email and password above and tap <b>Connect this device</b>. Do the same on each device.</li></ol>
+  <p class="note">Rules for step 3 (your email is filled in from the box above; for more than one login, separate emails with commas):</p><pre class="rules" id="clRules"></pre><div class="f"><textarea id="clRulesTa" hidden></textarea></div><button class="btn ghost" type="button" id="clRulesCopy">Copy rules</button></details>`;
+  const upd=()=>{$('clRules').textContent=rulesText($('clEmail').value||'')};upd();$('clEmail').addEventListener('input',upd);
+  $('clRulesCopy').onclick=e=>{const t=$('clRulesTa');t.hidden=false;t.value=$('clRules').textContent;copy(t,e.target);setTimeout(()=>t.hidden=true,400)};
+  if($('clEdit'))$('clEdit').onclick=()=>{remember('patraCloud',null);location.reload()};
+  $('clGo').onclick=async()=>{
+    const m=$('clMsg');let cfg=cloudCfg;
+    if(!cfg){cfg=parseCfg($('clCfg').value||'');if(!cfg){m.textContent='Paste the firebaseConfig block from the Firebase console first.';return}cfg.web=$('clWeb').value.trim();if(!/^https:\/\//.test(cfg.web)){m.textContent='Type the web address of this app (your GitHub link) – section links are made from it.';return}}
+    const em=$('clEmail').value.trim(),pw=$('clPw').value;if(!em||!pw){m.textContent='Type your email and password.';return}
+    m.textContent='Connecting…';remember('patraCloud',JSON.stringify(cfg));remember('patraEmail',em);cloudCfg=cfg;
+    try{await cloudInit(cfg);if(!authHooked){authHooked=true;fauth.onAuthStateChanged(u=>{if(u){cloudEmail=u.email||'';startCloud()}else if(cloudOn){stopCloud();renderCloud()}})}await fauth.signInWithEmailAndPassword(em,pw);$('clPw')&&($('clPw').value='')}
+    catch(e){const c=String(e&&(e.code||e.message)||e);m.textContent=/password|credential|user-not-found/.test(c)?'Email or password is wrong. Use the user added in Firebase → Authentication.':/network|reach/.test(c)?'No internet – try again when online.':'Could not connect: '+c}
+  };
+  if(msg!==undefined)$('clMsg').textContent=msg;
+}
+
+/* ---------- start ---------- */
+async function loadAll(){
+  const [ms,sc,sg,tb,dv,lo,li,vk]=await Promise.all([getAll('mails'),get('meta','groups'),get('meta','sig'),get('meta','tombs'),get('meta','dev'),get('meta','lastOut'),get('meta','lastIn'),get('meta','viewKeys')]);viewKeys=vk&&vk.v||{};
+  mails=new Map(ms.map(m=>[m.id,m]));
+  if(sc&&Array.isArray(sc.v)&&sc.v.length){groups=sc.v;groupsAt=sc.at||0}flatSecs();
+  if(sg&&sg.v){sig=sg.v;sigAt=sg.at||0}
+  tombs=tb&&Array.isArray(tb.v)?tb.v:[];devName=dv&&dv.v||'';lastOut=lo&&lo.v||0;lastIn=li&&li.v||0;
+  $('sig').value=sig;$('devName').value=devName;syncInfo();renderAll();
+}
+$('sig').value=sig;renderSecs();
+(async()=>{
+  try{if(!window.indexedDB)throw new Error('no storage');idb=await openDB();await loadAll();
+    const v=UNHASH[location.hash.slice(1)]||recall('patraView')||'today';show(VIEWS.includes(v)?v:'today',true);
+    const y=+recall('patraScroll')||0;if(y)requestAnimationFrame(()=>scrollTo(0,y));
+    const o=recall('patraOpen');if(o&&mails.has(o))openMail(o);
+    await takeShared();cloudBoot()}
+  catch(e){$('conn').textContent='No storage';$('warn').hidden=false;$('warn').textContent='This browser cannot keep data. Open the app in Chrome (not a private tab).';$('todayList').innerHTML=''}
+  const C=window.claude;if(C&&C.use)C.use('downloads').then(x=>{dl=x}).catch(()=>{});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
