@@ -168,6 +168,38 @@ details pre{white-space:pre-wrap;font:13px/1.5 Inter,sans-serif;background:var(-
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:12px}
 .chart{background:var(--card);border-radius:14px;padding:14px 16px}
 .chart h3{font-size:19px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:12px;padding:12px 14px;border-left:4px solid var(--acc)}
+.kpi b{display:block;font:600 28px/1.1 Spectral,serif;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.red{border-left-color:var(--red)}.kpi.red b{color:var(--red)}.kpi.amb{border-left-color:var(--amb)}.kpi.amb b{color:var(--amb)}
+.chart.wide{grid-column:1/-1}
+.s-od{background:var(--red)}.s-sn{background:#d08a1e}.s-lt{background:var(--acc)}
+.calk{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}.calk span{display:flex;align-items:center;gap:6px}
+.k{display:inline-block;width:12px;height:12px;border-radius:3px}.k.od{background:color-mix(in srgb,var(--red) 22%,transparent);border:1px solid var(--red)}.k.tdy{background:color-mix(in srgb,#d08a1e 25%,transparent);border:1px solid #d08a1e}.k.up{background:color-mix(in srgb,var(--acc) 15%,transparent);border:1px solid var(--acc)}
+.gbars{display:grid;gap:10px}
+.gb{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(110px,38%) 1fr auto;align-items:center;gap:4px 10px;font-size:14px;padding:4px 0;border-radius:6px}
+.gb:hover .gl,.gb:focus-visible .gl{text-decoration:underline}.gb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gb .gl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gb b{font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.gb small{grid-column:2/-1;color:var(--red);font-size:12px;margin-top:-4px}
+.gt{height:14px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:4px;overflow:hidden}
+.gs{display:flex;gap:2px;height:100%}.gs span{height:100%;min-width:3px}.gs span:first-child{border-radius:4px 0 0 4px}.gs span:last-child{border-radius:0 4px 4px 0}.gs span:only-child{border-radius:4px}
+.cols{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:4px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;padding-bottom:34px}
+.col b{font-size:14px;font-variant-numeric:tabular-nums;margin-bottom:4px}.col .cb{width:min(38px,70%);border-radius:4px 4px 0 0;background:var(--acc)}
+.col em{position:absolute;bottom:0;font-style:normal;font-size:12px;color:var(--mute);text-align:center;line-height:1.2;height:30px}.col em small{font-size:11px}
+.sbar .tr i{display:block;height:100%;border-radius:3px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.calh .btn{min-height:36px;padding:0 14px;font-size:18px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cw{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
+.cd{all:unset;box-sizing:border-box;aspect-ratio:1/1.05;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.cd.x{visibility:hidden}.cd.we span{color:var(--mute)}
+.cd b{font-size:11px;line-height:1;margin-top:3px;padding:2px 5px;border-radius:8px;color:#fff;background:var(--acc)}
+.cd.od{background:color-mix(in srgb,var(--red) 14%,transparent);border-color:color-mix(in srgb,var(--red) 50%,transparent);cursor:pointer}.cd.od b{background:var(--red)}
+.cd.tdy{background:color-mix(in srgb,#d08a1e 18%,transparent);border-color:#d08a1e;cursor:pointer}.cd.tdy b{background:#a8650a}
+.cd.up{background:color-mix(in srgb,var(--acc) 9%,transparent);cursor:pointer}
+.cd.now span{font-weight:700;text-decoration:underline}.cd.sel{outline:2px solid var(--ink);outline-offset:1px}
+.caldl{margin-top:10px;display:grid;gap:8px}
+
 .pie{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .donut{position:relative;width:min(170px,44vw);flex:none}
 .donut svg{display:block;width:100%;height:auto}
@@ -187,10 +219,14 @@ details pre{white-space:pre-wrap;font:13px/1.5 Inter,sans-serif;background:var(-
 .sbar .tr span{display:block;height:100%;background:var(--acc);border-radius:5px}
 </style>
 <section id="v-report" class="view" hidden>
-<div class="vh"><h2>Report</h2><span class="note">Pending letters only</span></div>
+<div class="vh"><h2>Report</h2><span class="note">Overview as on today</span></div>
+<div class="kpis" id="kpis"></div>
 <div class="charts" id="charts">
-<div class="chart"><h3>Pending by group</h3><div class="pie"><div class="donut" id="donut"></div><ul class="legend" id="legend"></ul></div></div>
+<div class="chart wide"><h3>Pending letters by group</h3><div class="calk" style="margin:0 0 10px"><span><i class="k s-od"></i>Overdue</span><span><i class="k s-sn"></i>Due in 7 days</span><span><i class="k s-lt"></i>Later</span></div><div class="gbars" id="gbars"></div><p class="note" style="margin:8px 0 0">Tap a group to see its letters.</p></div>
+<div class="chart"><h3>Age of pending letters</h3><p class="note" style="margin:-4px 0 8px">Days since the letter was entered</p><div class="cols" id="ageing"></div></div>
+<div class="chart"><h3>Disposed within due date</h3><p class="note" style="margin:-4px 0 8px">Last 6 months · in time / disposed</p><div class="cols" id="trend"></div></div>
 <div class="chart"><h3>Sections with most pending</h3><div class="sbar" id="secbar"></div></div>
+<div class="chart"><h3>Due-date calendar</h3><div id="cal"></div></div>
 </div>
 <p class="empty" id="noReport" hidden>No pending letters.</p>
 <div class="box" style="margin:12px 0"><h3 style="margin-top:0">Report for PAG</h3><p class="note" style="margin-top:0">Weekly or monthly: letters received, disposed of (in time / late), pending and overdue – group-wise and section-wise, with the DAG-wise trend.</p><div class="bar"><label style="display:flex;flex-direction:row;align-items:center;gap:8px">Period <select id="rpPer" style="width:auto"><option value="tw">This week</option><option value="lw">Last week</option><option value="tm">This month</option><option value="lm">Last month</option><option value="cu">Custom dates</option></select></label></div><div class="row2" style="margin-top:8px"><label>From<input type="date" id="rpFrom"></label><label>To<input type="date" id="rpTo"></label></div><div class="bar" style="margin-top:10px"><button class="btn" id="pagBtn" type="button">Make report</button></div><div id="pagBox"></div></div>
@@ -505,21 +541,45 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
 
 /* ---------- report ---------- */
 function renderCharts(){
-  const pend=[...mails.values()].filter(m=>m.status==='pending');
-  $('charts').hidden=!pend.length;$('noReport').hidden=!!pend.length;if(!pend.length)return;
-  const t=today(),rows=[];
-  allGroups().forEach((g,gi)=>{const ms=pend.filter(m=>groupIdx(m.section)===gi);if(ms.length)rows.push({s:g.name,gi,sub:g.officer,n:ms.length,o:ms.filter(m=>okDate(m.due)&&days(t,m.due)<0).length,c:gColor(gi)})});
-  const tot=pend.length,R=70,C=2*Math.PI*R,gap=rows.length>1?3:0;let off=0;
-  const segs=rows.map(r=>{const len=r.n/tot*C,seg=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${r.c}" stroke-width="${pieSel===r.s?34:28}" stroke-dasharray="${Math.max(len-gap,0.5)} ${C}" stroke-dashoffset="${-off}" data-s="${esc(r.s)}" style="cursor:pointer"><title>${esc(r.s)}: ${r.n}</title></circle>`;off+=len;return seg}).join('');
-  const sel=rows.find(r=>r.s===pieSel);
-  $('donut').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Pending letters by group, ${tot} in all"><g transform="rotate(-90 100 100)">${segs}</g></svg><div class="ctr"><b>${sel?sel.n:tot}</b><span>${sel?esc(sel.s)+(sel.o?' · '+sel.o+' overdue':''):'pending letters'}</span></div>`;
-  $('legend').innerHTML=rows.map(r=>`<li><button type="button" data-s="${esc(r.s)}" data-gi="${r.gi}"><i style="background:${r.c}"></i><span>${esc(r.s)}${r.sub?`<em>${esc(r.sub)}</em>`:''}${r.o?` <small>${r.o} overdue</small>`:''}</span><b>${r.n}</b></button></li>`).join('');
-  const bs={};for(const m of pend)bs[m.section]=(bs[m.section]||0)+1;const top=Object.entries(bs).sort((a,b)=>b[1]-a[1]).slice(0,10),mx2=top[0][1];
-  $('secbar').innerHTML=top.map(([k,n])=>`<div><div class="r"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${secColor(k)};margin-right:6px"></i>${esc(k)}</span><b>${n}</b></div><div class="tr"><span style="width:${n/mx2*100}%;background:${secColor(k)}"></span></div></div>`).join('');
+  const pend=[...mails.values()].filter(m=>m.status==='pending'),t=today();
+  $('noReport').hidden=!!pend.length;
+  const od=m=>okDate(m.due)&&m.due<t,soon=m=>okDate(m.due)&&m.due>=t&&days(t,m.due)<=7;
+  // KPI tiles
+  const ms=t.slice(0,8)+'01',th=statsFor([...mails.values()],ms,t);
+  $('kpis').innerHTML=[[pend.length,'Pending',''],[pend.filter(od).length,'Overdue','red'],[pend.filter(soon).length,'Due in 7 days','amb'],[pct(th.ti,th.d),'Disposed in time (this month)','']].map(([v,l,c])=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('charts').hidden=!pend.length&&!th.d;
+  // group-wise stacked bars
+  const rows=allGroups().map((g,gi)=>{const L=pend.filter(m=>groupIdx(m.section)===gi);return {g,gi,n:L.length,o:L.filter(od).length,s:L.filter(soon).length}}).filter(r=>r.n);
+  const mx=Math.max(1,...rows.map(r=>r.n));
+  const seg=(n,cls,lab,r)=>n?`<span class="${cls}" style="flex:${n}" title="${esc(r.g.name)} – ${lab}: ${n}"></span>`:'';
+  $('gbars').innerHTML=rows.length?rows.map(r=>`<button type="button" class="gb" data-gi="${r.gi}"><span class="gl">${esc(r.g.name)}</span><span class="gt"><span class="gs" style="width:${r.n/mx*100}%">${seg(r.o,'s-od','Overdue',r)}${seg(r.s,'s-sn','Due in 7 days',r)}${seg(r.n-r.o-r.s,'s-lt','Later',r)}</span></span><b>${r.n}</b>${r.o?`<small>${r.o} overdue</small>`:''}</button>`).join(''):'<p class="note">No pending letters.</p>';
+  // ageing
+  const B=[['0–7 days',0,7],['8–15 days',8,15],['16–30 days',16,30],['Over 30 days',31,1e9]];
+  const ag=B.map(([l,a,b])=>({l,n:pend.filter(m=>{const r=recvOf(m);if(!okDate(r))return a===0;const d=days(r,t);return d>=a&&d<=b}).length}));
+  const amx=Math.max(1,...ag.map(x=>x.n));
+  $('ageing').innerHTML=ag.map((x,i)=>`<div class="col" title="${x.l}: ${x.n}"><b>${x.n}</b><span class="cb${i===3?' s-od':''}" style="height:${Math.max(x.n/amx*100,x.n?4:0)}%"></span><em>${x.l}</em></div>`).join('');
+  // trend – last 6 months
+  const all=[...mails.values()],e=parse(t),tr=[];for(let k=5;k>=0;k--){const a=new Date(e.getFullYear(),e.getMonth()-k,1),b=new Date(e.getFullYear(),e.getMonth()-k+1,0),to=fmt(b)>t?t:fmt(b),x=statsFor(all,fmt(a),to);tr.push({l:a.toLocaleDateString('en-IN',{month:'short'}),ti:x.ti,d:x.d})}
+  $('trend').innerHTML=tr.map(x=>{const p=x.d?Math.round(x.ti/x.d*100):null;return `<div class="col" title="${x.l}: ${x.d?x.ti+' of '+x.d+' in time':'nothing disposed'}"><b>${p===null?'—':p+'%'}</b><span class="cb s-lt" style="height:${p===null?0:Math.max(p,3)}%"></span><em>${x.l}<br><small>${x.d?x.ti+'/'+x.d:''}</small></em></div>`}).join('');
+  // sections with most pending
+  const bs={};for(const m of pend){const b=bs[m.section]||(bs[m.section]={n:0,o:0});b.n++;if(od(m))b.o++}
+  const top=Object.entries(bs).sort((a,b)=>b[1].o-a[1].o||b[1].n-a[1].n).slice(0,10),mx2=Math.max(1,...top.map(x=>x[1].n));
+  $('secbar').innerHTML=top.length?top.map(([k,v])=>`<div title="${esc(k)}: ${v.n} pending, ${v.o} overdue"><div class="r"><span>${esc(k)}</span><b>${v.n}${v.o?` <small style="color:var(--red)">(${v.o} overdue)</small>`:''}</b></div><div class="tr"><span style="width:${v.n/mx2*100}%;display:flex;gap:2px;background:none">${v.o?`<i class="s-od" style="flex:${v.o}"></i>`:''}${v.n-v.o?`<i class="s-lt" style="flex:${v.n-v.o}"></i>`:''}</span></div></div>`).join(''):'<p class="note">No pending letters.</p>';
+  renderCal();
 }
-$('donut').addEventListener('click',e=>{const c=e.target.closest('circle[data-s]');pieSel=c&&pieSel!==c.dataset.s?c.dataset.s:null;renderCharts()});
-$('donut').addEventListener('mouseover',e=>{const c=e.target.closest('circle[data-s]');if(c&&pieSel!==c.dataset.s){pieSel=c.dataset.s;renderCharts()}});
-$('legend').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.dataset.s==='Other')return;secView='g:'+b.dataset.gi;try{localStorage.setItem('patraSec',secView)}catch(x){}listSt='pending';renderAllList();renderSecs();show('all')});
+/* due-date calendar */
+let calM=null,calSel=null;
+function renderCal(){const t=today();if(!calM)calM=t.slice(0,7);
+  const [y,mo]=calM.split('-').map(Number),first=new Date(y,mo-1,1),nd=new Date(y,mo,0).getDate(),lead=(first.getDay()+6)%7;
+  const byD={};for(const m of mails.values())if(m.status==='pending'&&okDate(m.due)&&m.due.startsWith(calM))(byD[m.due]=byD[m.due]||[]).push(m);
+  let cells='';for(let i=0;i<lead;i++)cells+='<span class="cd x"></span>';
+  for(let d=1;d<=nd;d++){const iso=calM+'-'+pad(d),L=byD[iso]||[],cls=[L.length?(iso<t?'od':iso===t?'tdy':'up'):'',iso===t?'now':'',iso===calSel?'sel':'',[5,6].includes((lead+d-1)%7)?'we':''].join(' ');
+    cells+=`<button type="button" class="cd ${cls}" data-d="${iso}" ${L.length?'':'tabindex="-1"'} aria-label="${nice(iso)}: ${plural(L.length,'letter')} due"><span>${d}</span>${L.length?`<b>${L.length}</b>`:''}</button>`}
+  $('cal').innerHTML=`<div class="calh"><button type="button" class="btn ghost" data-cm="-1" aria-label="Previous month">‹</button><b>${first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</b><button type="button" class="btn ghost" data-cm="1" aria-label="Next month">›</button></div><div class="cg">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span class="cw">${x}</span>`).join('')}${cells}</div><div class="calk"><span><i class="k od"></i>Overdue</span><span><i class="k tdy"></i>Due today</span><span><i class="k up"></i>Coming up</span></div>`+
+  (calSel&&byD[calSel]?`<div class="caldl"><b>${nice(calSel)} · ${plural(byD[calSel].length,'letter')}</b>${byD[calSel].map(m=>card(m)).join('')}</div>`:'');
+}
+$('cal').addEventListener('click',e=>{const it=e.target.closest('.item');if(it)return openMail(it.dataset.id);const m=e.target.closest('[data-cm]');if(m){const [y,mo]=calM.split('-').map(Number),d=new Date(y,mo-1+ +m.dataset.cm,1);calM=d.getFullYear()+'-'+pad(d.getMonth()+1);calSel=null;return renderCal()}const c=e.target.closest('.cd[data-d]');if(c&&c.querySelector('b')){calSel=calSel===c.dataset.d?null:c.dataset.d;renderCal()}});
+$('gbars').addEventListener('click',e=>{const b=e.target.closest('.gb');if(!b)return;secView='g:'+b.dataset.gi;try{localStorage.setItem('patraSec',secView)}catch(x){}listSt='pending';renderAllList();renderSecs();show('all')});
 function secListText(s){
   const list=pendingSorted(m=>m.section===s);if(!list.length)return '';
   return `Pending time-bound letters – ${s} (as on ${nice(today())})\n\n`+list.map((m,i)=>batchLine(m,i+1)).join('\n\n')+`\n\nKindly send the replies before the due dates.\n\n${sig}`;
@@ -836,6 +896,20 @@ async function readFile(file){
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,thirty:30};
 function mk(y,m,d){y=+y;if(y<100)y+=2000;m=+m;d=+d;if(m<1||m>12||d<1||d>31||y<2000||y>2100)return '';const x=new Date(y,m-1,d);return x.getMonth()===m-1?fmt(x):''}
+function findSubject(T){
+  const L=T.split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim());
+  const head=/^(?:subject|subj|sub|regarding|reg|re|विषय)\b\.?\s*[:\-–—.]+\s*(.*)$/i;
+  const stop=/^(ref|reference|refer|sir|madam|dear|respected|with reference|please|kindly|in continuation|i am directed|this is to|enclosure|encl|to\b|from\b|date\b|dated\b)/i;
+  const clean=x=>x.replace(/^(?:fwd?|re)\s*:\s*/ig,'').replace(/\s*[–\-,]?\s*\breg(?:arding)?\.?\s*$/i,'').replace(/\s*(?:Ref(?:erence)?|Sir|Madam)\s*[:.,].*$/i,'').replace(/[\s.,;:\-–]+$/,'').replace(/\s+/g,' ').trim();
+  for(let i=0;i<L.length;i++){const m=L[i].match(head);if(!m)continue;let x=m[1];let j=i+1;
+    if(!x&&L[j]){x=L[j];j++}
+    while(x.length<220&&j<L.length&&j<=i+3&&L[j]&&!stop.test(L[j])&&!head.test(L[j])){x+=' '+L[j];j++}
+    x=clean(x);if(x.length>=5)return x.slice(0,250)}
+  const inl=T.match(/\bSub(?:ject)?\s*[:.\-–]+\s*([^\n]{5,250})/i);if(inl&&clean(inl[1]).length>=5)return clean(inl[1]);
+  const rg=T.replace(/\s+/g,' ').match(/\b(?:regarding|in respect of|with regard to|pertaining to)\s+([^.;]{8,140})/i);if(rg)return 'Regarding '+clean(rg[1].replace(/\s+(?:may|might|is|are|has|have|should|shall|will|to be|be)\b.*$/i,''));
+  const b=T.replace(/\s+/g,' ').match(/\b(?:Sir|Madam)\s*,\s*(.{20,400}?[.?!])(?:\s|$)/);if(b){let x=clean(b[1].replace(/^(?:I am directed to|I am to|Kindly|Please)\s+(?:request you to\s+|requested to\s+)?/i,''));if(x.length>120)x=x.slice(0,x.lastIndexOf(' ',117))+'…';return x.charAt(0).toUpperCase()+x.slice(1)}
+  return '';
+}
 function findDetails(text){
   const T=text.replace(/\u00a0/g,' '),hits=[],seen=new Set();
   const ctx=i=>T.slice(Math.max(0,i-60),i).replace(/\s+/g,' ').trim();
@@ -853,7 +927,7 @@ function findDetails(text){
   while(r=re4.exec(T)){const n=+r[1]||NUMW[r[1].toLowerCase()];if(!n)continue;const u=r[3].toLowerCase();const iso=u.startsWith('w')?addDays(base,n*7):u.startsWith('m')?(()=>{const d=parse(base);d.setMonth(d.getMonth()+n);return fmt(d)})():addDays(base,n);hits.push({iso,ctx:'',src:r[0]+(dated?' of letter date':' from today'),time:'',due:true,meet:false,dated:false})}
   if(/by return|immediately|at the earliest|most urgent|top priority/i.test(T))hits.push({iso:addDays(today(),2),ctx:'',src:'Marked urgent / “by return” – 2 days from today',time:'',due:true,meet:false,dated:false});
   const ref=(T.match(/\b(?:Letter\s*No|L\.?\s*No|F\.?\s*No|File\s*No|D\.?O\.?\s*No|Memo\s*No|No)\s*\.?\s*[:\-]?\s*([A-Z0-9][A-Za-z0-9()\/.\-&,]{3,}(?:\s?[\/\-]\s?[A-Za-z0-9().\-&]+)*)/i)||[])[1]||'';
-  const sub=((T.match(/\bSub(?:ject)?\s*[:.\-–]\s*([^\n]{5,250})/i)||[])[1]||'').replace(/\s+/g,' ').replace(/\s*(Ref|Sir|Madam)[.:\s].*$/i,'').trim();
+  const sub=findSubject(T);
   let from='';if(/Comptroller\s*(and|&)\s*Auditor\s*General/i.test(T)&&!/Accountant General/i.test(T.slice(0,300)))from='CAG HQ, New Delhi';else{const d=T.match(/Government of Odisha\W{0,6}([A-Za-z &]{3,40}?Department)/i);if(d)from='Govt of Odisha, '+d[1].replace(/\s+/g,' ').trim().toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());else if(/Government of Odisha/i.test(T))from='Govt of Odisha'}
   const meet=/\b(meeting|video\s*conferenc|VC)\b/i.test(T);
   const venue=((T.match(/(?:venue|place)\s*[:\-]\s*([^\n]{4,120})/i)||[])[1]||(T.match(/https?:\/\/[^\s)]+/)||[])[0]||'').trim();
